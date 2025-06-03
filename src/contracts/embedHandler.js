@@ -7,7 +7,7 @@ const { EmbedBuilder } = require("discord.js");
  * @param {string} description - The description of the embed.
  */
 class Embed extends EmbedBuilder {
-  constructor(color = 3447003, title, description) {
+  constructor(color = 3447003, title, description, footer) {
     super();
 
     if (color) {
@@ -21,7 +21,9 @@ class Embed extends EmbedBuilder {
     if (description) {
       this.setDescription(description);
     }
-
+    if (footer) {
+      this.setFooter({ text: footer });
+    }
   }
 }
 

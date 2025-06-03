@@ -25,7 +25,7 @@ class warpoutCommand extends minecraftCommand {
         throw "Please provide a username!";
       }
       this.warpSend("/lobby megawalls");
-      await delay(250);
+      await delay(550);
       this.warpSend("/play skyblock");
 
       const warpoutListener = async (message) => {
@@ -42,11 +42,17 @@ class warpoutCommand extends minecraftCommand {
         } else if (message.includes("invited") && message.includes("to the party! They have 60 seconds to accept.")) {
           this.warpSend(`/gc Partying ${user}...`);
         } else if (message.includes(" joined the party.")) {
-          this.warpSend("/p warp");
+          setTimeout(() => {
+            this.warpSend("/p warp");
+          }, 550);
+          setTimeout(() => {
+            this.warpSend("/l")
+          }, 1650);
         } else if (message.includes("warped to your server")) {
           bot.removeListener("message", warpoutListener);
           this.isOnCooldown = false;
           this.warpSend(`/gc Successfully warped ${user}!`);
+          await delay(1500);
           this.warpSend("/p disband");
           await delay(1500);
           this.warpSend("\u00a7");
@@ -105,9 +111,12 @@ class warpoutCommand extends minecraftCommand {
 
         if (this.isOnCooldown === true) {
           this.warpSend("/gc Party expired.");
-          this.warpSend("/p disband");
-          this.warpSend("\u00a7");
-
+          setTimeout(() => {
+            this.warpSend("/p disband");
+            setTimeout(() => {
+              this.warpSend("\u00a7");
+            }, 550);
+          }, 550);
           this.isOnCooldown = false;
         }
       }, 30000);

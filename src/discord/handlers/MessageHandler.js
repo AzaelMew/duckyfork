@@ -2,10 +2,11 @@ const { uploadImage } = require("../../contracts/API/imgurAPI.js");
 const { demojify } = require("discord-emoji-converter");
 const config = require("../../../config.json");
 
-const imgur = require('imgur-anonymous-uploader');
-const uploader = new imgur("318214bc4f4717f");
+const uploader = require('../../contracts/Imgur/imgurExport');
+
 const fs = require('fs');
 const path = require('path');
+const sharp = require("sharp")
 const axios = require('axios');
 const { url } = require("inspector");
 async function apicall(message) {
@@ -19,45 +20,100 @@ async function apicall(message) {
     }
   }
 }
+async function compressImage(imagePath, maxSizeMB = 10, qualityReductionStep = 5) {
+  const maxSizeBytes = maxSizeMB * 1024 * 1024;
 
+  try {
+    const stats = await fs.promises.stat(imagePath);
+    if (stats.size <= maxSizeBytes) {
+      console.log('Image already smaller than max size.  No compression needed.');
+      return imagePath; 
+    }
+
+    const outputPath = path.join(path.dirname(imagePath),  // Get the directory of the original file
+                                `${path.basename(imagePath, path.extname(imagePath))}-compressed${path.extname(imagePath)}`);
+
+    let quality = 95;
+    while (true) {
+        try {
+          await sharp(imagePath)
+            .jpeg({ quality }) // Or .png({ quality }), .webp({ quality }), adjust to the original image format if needed
+            .toFile(outputPath);
+
+          const compressedStats = await fs.promises.stat(outputPath);
+          if (compressedStats.size <= maxSizeBytes) {
+            console.log(`Compressed image saved to: ${outputPath}`);
+            return outputPath;
+          } else {
+            quality -= qualityReductionStep;
+            if (quality <= 0) {
+              console.error('Compression failed: Could not reach target size.');
+              // Optionally delete partially compressed file. 
+              await fs.promises.unlink(outputPath); // Cleanup
+              return null;
+            }
+          }
+        } catch (error) {
+          console.error('Error during compression:', error);
+          // Cleanup potentially incomplete file
+          if (fs.existsSync(outputPath)) await fs.promises.unlink(outputPath);
+          return null;
+        }
+    }
+  } catch (error) {
+    console.error('Error accessing or processing image:', error);
+    return null;
+  }
+}
 async function downloadUploadDeleteImage(imageUrl) {
   try {
-    // Define a temporary file path to store the image
     const filePath = path.join(__dirname, 'downloaded_image.png');
 
-    // Step 1: Download the image using axios
     const response = await axios({
       url: imageUrl,
       method: 'GET',
       responseType: 'stream'
     });
 
-    // Step 2: Save the image to the file system
     const writer = fs.createWriteStream(filePath);
     response.data.pipe(writer);
 
-    // Wait for the file to be written
     await new Promise((resolve, reject) => {
       writer.on('finish', resolve);
       writer.on('error', reject);
     });
-    // Step 3: Upload the image using uploader.upload(filepath)
-    const uploadResponse = await uploader.uploadFile(filePath)
-    console.log('Image uploaded successfully');
 
-    // Step 4: Delete the file after upload
-    fs.unlink(filePath, (err) => {
-      if (err) {
-        console.error('Failed to delete file:', err);
-      } else {
-        console.log('File deleted successfully');
+    // *** COMPRESSION STEP INSERTED HERE ***
+      // Compression
+      let fileToDelete = filePath; // Default to original if compression fails/skipped
+      const compressedFilePath = await compressImage(filePath);
+      if (compressedFilePath) {
+          fileToDelete = compressedFilePath; // Compression succeeded, delete compressed file
       }
-    });
 
-    // Step 5: Return new URL
-    return uploadResponse.url
+      const uploadResponse = await uploader.uploadFile(fileToDelete); // Use compressed or original
+      console.log('Image uploaded successfully');
+
+      // Delete after upload
+      console.log(fileToDelete)
+      fs.unlink(fileToDelete, (err) => {
+          if (err) {
+              console.error('Failed to delete file:', err);
+          } else {
+              console.log('File deleted successfully');
+          }
+      });
+
+      return uploadResponse.url;
+
   } catch (error) {
     console.error('Error:', error);
+    // Important error handling: Delete the downloaded file if an error occurs
+    if(fs.existsSync(filePath)) {
+        await fs.promises.unlink(filePath); // Use promises for async error handling
+    }
+    // Consider re-throwing the error or returning a specific error value to indicate failure
+    throw error; // Re-throw the error to be handled by the calling function
   }
 }
 function charInc(str, int) {
@@ -202,18 +258,21 @@ class MessageHandler {
         })
         prom.then(() => {
           if(this.shouldBroadcastMessage(message)){
+            if(message.channel.id==config.discord.channels.officerChannel) return
+            let catContent = message.content.replace(/<[@|#|!|&]{1,2}(\d+){16,}>/g, '\n')
+            .replace(/<:\w+:(\d+){16,}>/g, '\n')
+            .replace(/<.*:\d{16,20}>/g, "\n")
+            .split('\n')
+            .map(part => {
+              part = part.trim()
+      
+              return part.length == 0 ? '' : part + ' '
+            })
+            .join('')
+            apicall(`/gc ${message.member.displayName}: ${catContent}`)
             this.discord.broadcastMessage({
               username: message.member.displayName,
-              message: message.content.replace(/<[@|#|!|&]{1,2}(\d+){16,}>/g, '\n')
-              .replace(/<:\w+:(\d+){16,}>/g, '\n')
-              .replace(/<.*:\d{16,20}>/g, "\n")
-              .split('\n')
-              .map(part => {
-                part = part.trim()
-        
-                return part.length == 0 ? '' : part + ' '
-              })
-              .join('')
+              message: catContent
             })
           }
         })
@@ -238,12 +297,7 @@ class MessageHandler {
         replyingTo: await this.fetchReply(message),
         discord: message,
       };
-      if(message.channel.id==config.discord.channels.guildChatChannel){
-        await apicall(`/gc ${formattedUsername.replaceAll(" ", "")}: ${content}`)
-      }
-      if(message.channel.id==config.discord.channels.officerChannel){
-        await apicall(`/oc ${formattedUsername.replaceAll(" ", "")}: ${content}`)
-      }
+
       const images = content.split(" ").filter((line) => line.startsWith("http"));
       for (const attachment of message.attachments.values()) {
         images.push(attachment.url);
@@ -321,41 +375,45 @@ class MessageHandler {
 
   stripDiscordContent(message) {
     let output = message.content
-      .split("\n")
-      .map((part) => {
-        part = part.trim();
-        return part.length === 0 ? "" : part.replace(/@(everyone|here)/gi, "").trim() + " ";
-      })
-      .join("");
+        .split("\n")
+        .map((part) => {
+            part = part.trim();
+            return part.length === 0 ? "" : part.replace(/@(everyone|here)/gi, "").trim() + " ";
+        })
+        .join("");
 
-    const hasMentions = /<@|<#|<:|<a:/.test(message);
+    const hasMentions = /<@|<#|<:|<a:|<sound:/.test(message); // Added <sound: to the regex
     if (hasMentions) {
-      // Replace <@486155512568741900> with @DuckySoLucky
-      const userMentionPattern = /<@(\d+)>/g;
-      const replaceUserMention = (match, mentionedUserId) => {
-        const mentionedUser = message.guild.members.cache.get(mentionedUserId);
+        // Replace <@486155512568741900> with @DuckySoLucky
+        const userMentionPattern = /<@(\d+)>/g;
+        const replaceUserMention = (match, mentionedUserId) => {
+            const mentionedUser = message.guild?.members?.cache?.get(mentionedUserId); // Added optional chaining
 
-        return `@${mentionedUser.displayName}`;
-      };
-      output = output.replace(userMentionPattern, replaceUserMention);
+            return mentionedUser ? `@${mentionedUser.displayName}` : "@UnknownUser"; // Handle cases where user is not found
+        };
+        output = output.replace(userMentionPattern, replaceUserMention);
 
-      // Replace <#1072863636596465726> with #💬・guild-chat
-      const channelMentionPattern = /<#(\d+)>/g;
-      const replaceChannelMention = (match, mentionedChannelId) => {
-        const mentionedChannel = message.guild.channels.cache.get(mentionedChannelId);
+        // Replace <#1072863636596465726> with #💬・guild-chat
+        const channelMentionPattern = /<#(\d+)>/g;
+        const replaceChannelMention = (match, mentionedChannelId) => {
+            const mentionedChannel = message.guild?.channels?.cache?.get(mentionedChannelId); // Added optional chaining
 
-        return `#${mentionedChannel.name}`;
-      };
-      output = output.replace(channelMentionPattern, replaceChannelMention);
+            return mentionedChannel ? `#${mentionedChannel.name}` : "#unknown-channel"; // Handle cases where channel is not found
+        };
+        output = output.replace(channelMentionPattern, replaceChannelMention);
 
-      // Replace <:KEKW:628249422253391902> with :KEKW: || Replace <a:KEKW:628249422253391902> with :KEKW:
-      const emojiMentionPattern = /<a?:(\w+):\d+>/g;
-      output = output.replace(emojiMentionPattern, ":$1:");
+        // Replace <:KEKW:628249422253391902> with :KEKW: || Replace <a:KEKW:628249422253391902> with :KEKW:
+        const emojiMentionPattern = /<a?:(\w+):\d+>/g;
+        output = output.replace(emojiMentionPattern, ":$1:");
+
+        // Replace <sound:1199699127190167643:1273380983973875854> with [Sound]
+        const soundMentionPattern = /<sound:\d+:\d+>/g; // Regex for sound mentions
+        output = output.replace(soundMentionPattern, "[Sound]"); // Replace with [Sound]
     }
 
     // Replace IP Adresses with [Content Redacted]
-    const IPAddressPattern = /(?:\d{1,3}\s*\s\s*){3}\d{1,3}/g;
-    output = output.replaceAll(IPAddressPattern, "[Content Redacted]");
+    const IPAddressPattern = /((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)/g;
+    output = output.replaceAll(IPAddressPattern, "[IP Address]");
 
     return this.formatEmojis(output);
   }

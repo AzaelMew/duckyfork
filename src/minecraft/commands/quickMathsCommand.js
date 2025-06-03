@@ -48,7 +48,6 @@ class QuickMathsCommand extends minecraftCommand {
       let answered = false;
 
       const listener = (username, message) => {
-        console.log(message)
         message = stripCurl(message.replace("[VIP] TempestBridge [Elder]: ",""))
         if (getAnswer(message).split(" ")[0] !== answer.toString()) {
           return;

@@ -1,7 +1,7 @@
 const express = require('express')
 const config = require("../../config.json");
 const Logger = require(".././Logger.js");
-
+const CommandHandler = require("../minecraft/CommandHandler.js")
 function makeid(length) {
   var result           = '';
   var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -15,6 +15,7 @@ function makeid(length) {
 class ExpressManager {
   constructor(app) {
     this.app = app
+    this.inGameCommand = new CommandHandler(this.app.minecraft);
     this.express = express()
     this.router = express.Router()
   }
@@ -311,13 +312,23 @@ class ExpressManager {
   }
 
   mutechat(request, response) {
+    console.log(`[ExpressManager] ${request.body}`)
     try {
       if (this.app.minecraft.bot?.player) {
         this.app.minecraft.bot.chat(`/gc ${request.body.author}: ${request.body.message}`)
+        //    async onBroadcast({ fullMessage, chat, chatType, username, rank, guildRank, message, color = 1752220 }) {
+        if(request.body.message.startsWith("!")){
+          this.inGameCommand.handle(request.body.author, request.body.message)
+        }
         this.app.minecraft.broadcastMessage({
+          fullMessage: `${request.body.author}: ${request.body.message}`,
+          chat: "Guild",
+          chatType: "guild",
           username: request.body.author,
-          message: request.body.message, 
-          guildRank: "BOT"
+          rank: "VIP+",
+          guildRank: "Elder",
+          message: request.body.message,
+          color: 0x2A2A2A,
         })
         return response.status(200).json({
           success: true

@@ -5,13 +5,14 @@ const config = require("../../../config.json");
 class SetrankCommand extends DiscordCommand {
   constructor(discord) {
     super(discord)
-    this.permission = "all"
+    this.permission = "mod"
 
     this.name = 'setrank'
     this.description = `Sets provided user to provded rank`
   }
 
   onCommand(message) {
+    console.log("gets run")
     let args = this.getArgs(message)
     let user = args.shift()
     let rank = args.shift()

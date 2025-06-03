@@ -88,7 +88,7 @@ class KuudraCommand extends DiscordCommand {
             },
             author: {
               name: `${user}'s kuudra`,
-              icon_url: 'https://www.mc-heads.net/avatar/' + user,
+              icon_url: 'https://minotar.net/helm/' + user+'.png',
             },
           }],
         })
@@ -105,7 +105,7 @@ class KuudraCommand extends DiscordCommand {
           },
           author: {
             name: `${user}'s kuudra`,
-            icon_url: 'https://www.mc-heads.net/avatar/' + user,
+            icon_url: 'https://minotar.net/helm/' + user+'.png',
           },
         }],
       })

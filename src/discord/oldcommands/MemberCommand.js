@@ -20,7 +20,7 @@ async function getGMemberFromUUID(uuid) {
     }
     const { data } = await axios.get(`https://api.hypixel.net/v2/guild?key=${config.minecraft.API.hypixelAPIkey}&player=` + uuid)
     try {
-      if (data.guild.name_lower != "tempestsky") {
+      if (data.guild.name_lower != "tempestsky" && data.guild.name_lower != "tempestaria") {
         let ret = "This player is not in our guild."
         return ret
       }
@@ -29,7 +29,7 @@ async function getGMemberFromUUID(uuid) {
       let ret = "Please confirm the name of the player you're trying to look up."
       return ret
     }
-    if (data.guild.name_lower != "tempestsky") {
+    if (data.guild.name_lower != "tempestsky" && data.guild.name_lower != "tempestaria") {
       let ret = "This player is not in our guild."
       return ret
     }
@@ -39,6 +39,7 @@ async function getGMemberFromUUID(uuid) {
       let name
       for (i = 0; i < data.guild.members.length; i++) {
         if (data.guild.members[i].uuid == targetUUID) {
+          let guild = data.guild.name
           let rank = data.guild.members[i].rank
           let joined = data.guild.members[i].joined
           joined = new Date(joined).toLocaleString()
@@ -84,7 +85,7 @@ async function getGMemberFromUUID(uuid) {
 
           let total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
 
-          ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
+          ret = `Guild: ${guild}; Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
           return ret
         }
 

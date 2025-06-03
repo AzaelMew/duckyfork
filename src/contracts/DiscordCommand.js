@@ -27,10 +27,16 @@ class DiscordCommand {
   sendMinecraftMessage(message) {
     if (this.discord.app.minecraft.bot.player !== undefined) {
       this.discord.app.minecraft.bot.chat(message);
+      if(message.includes("/g invite")) return
+
       apicall(message)
     }
   }
-
+  sendPromoteMessage(message) {
+    if (this.discord.app.minecraft.bot.player !== undefined) {
+      this.discord.app.minecraft.bot.chat(message);
+    }
+  }
   onCommand(message) {
     throw new Error("Command onCommand method is not implemented yet!");
   }

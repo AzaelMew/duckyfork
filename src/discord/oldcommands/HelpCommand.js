@@ -84,7 +84,7 @@ class HelpCommand extends DiscordCommand {
           },
           timestamp: new Date()
         }], 
-        files: ["/srv/Tempest/bridge/src/assets/TEMPEST_-_BRIDGE_2022.png"]
+        files: ["/tempest/TEMPEST_-_BRIDGE_2022.png"]
       })
     }
     else if (user.toLowerCase()=="discord"){
@@ -116,7 +116,7 @@ class HelpCommand extends DiscordCommand {
           },
           timestamp: new Date()
         }], 
-        files: ["/srv/Tempest/bridge/src/assets/TEMPEST_-_BRIDGE_2022.png"]
+        files: ["/tempest/TEMPEST_-_BRIDGE_2022.png"]
       })
     }
     else if(user.toLowerCase()=="minecraft"){
@@ -156,7 +156,7 @@ class HelpCommand extends DiscordCommand {
           },
           timestamp: new Date()
         }], 
-        files: ["/srv/Tempest/bridge/src/assets/TEMPEST_-_BRIDGE_2022.png"]
+        files: ["/tempest/TEMPEST_-_BRIDGE_2022.png"]
       })
     }
     return
@@ -192,7 +192,7 @@ class HelpCommand extends DiscordCommand {
         },
         timestamp: new Date()
       }], 
-      files: ["/srv/Tempest/bridge/src/assets/TEMPEST_-_BRIDGE_2022.png"]
+      files: ["/tempest/TEMPEST_-_BRIDGE_2022.png"]
     }) */
   }
 }

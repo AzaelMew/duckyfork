@@ -103,13 +103,13 @@ class DiscordManager extends CommunicationBridge {
   }
 
   async onBroadcast({ fullMessage, chat, chatType, username, rank, guildRank, message, color = 1752220 }) {
+
     if (
       (chat === undefined && chatType !== "debugChannel") ||
       ((username === undefined || message === undefined) && chat !== "debugChannel")
     ) {
       return;
     }
-
     const mode = chat === "debugChannel" ? "minecraft" : config.discord.other.messageMode.toLowerCase();
     message = chat === "debugChannel" ? fullMessage : message;
     if (message !== undefined && chat !== "debugChannel") {
@@ -134,6 +134,7 @@ class DiscordManager extends CommunicationBridge {
       imgurUrl = "";
     }
     await apicall(username, message, chat||"Guild", guildRank,)
+    guildRank = `${guildRank} - Sky`
 
     switch (mode) {
       case "bot":
@@ -148,7 +149,7 @@ class DiscordManager extends CommunicationBridge {
               },
               author: {
                 name: username,
-                icon_url: `https://www.mc-heads.net/avatar/${username}`,
+                icon_url: `https://minotar.net/helm/${username}.png`,
               },
             },
           ],
@@ -172,7 +173,7 @@ class DiscordManager extends CommunicationBridge {
         this.app.discord.webhook.send({
           content: message,
           username: username,
-          avatarURL: `https://www.mc-heads.net/avatar/${username}`,
+          avatarURL: `https://minotar.net/helm/${username}.png`,
         });
         break;
 
@@ -228,6 +229,10 @@ class DiscordManager extends CommunicationBridge {
             icon_url: icon,
           },
           description: message,
+          footer: {
+            text: "Sky",
+          },
+          timestamp: new Date(),
         },
       ],
     });
@@ -235,6 +240,7 @@ class DiscordManager extends CommunicationBridge {
 
   async onImageBroadcast({ username, url }) {
     const channel = await this.stateHandler.getChannel("Guild");
+    console.log(username)
     channel.send({
       embeds: [{
         description: "",
@@ -248,7 +254,7 @@ class DiscordManager extends CommunicationBridge {
         },
         author: {
           name: `${username}`,
-          icon_url: 'https://www.mc-heads.net/avatar/' + username,
+          icon_url: 'https://minotar.net/helm/' + username+'.png',
         },
       }],
     })
@@ -271,7 +277,7 @@ class DiscordManager extends CommunicationBridge {
           },
           "author": {
             "name": username,
-            "icon_url": 'https://www.mc-heads.net/avatar/' + username,
+            "icon_url": 'https://minotar.net/helm/' + username+'.png',
           },
         },
         {
@@ -300,6 +306,7 @@ class DiscordManager extends CommunicationBridge {
   }
 
   async onOfficerBroadcast({ username, message, guildRank }) {
+
     switch (this.app.config.discord.messageMode.toLowerCase()) {
       case 'bot':
         const channel = await this.stateHandler.getChannel("officer");
@@ -312,6 +319,7 @@ class DiscordManager extends CommunicationBridge {
             }
           })
         }
+        guildRank = `${guildRank} - Sky`
 
         channel.send({
           embeds: [{
@@ -319,11 +327,11 @@ class DiscordManager extends CommunicationBridge {
             color: 0x2A2A2A,
             timestamp: new Date(),
             footer: {
-              text: guildRank + " - Sky",
+              text: guildRank,
             },
             author: {
               name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
+              icon_url: 'https://minotar.net/helm/' + username+'.png',
             },
           }],
         })
@@ -332,7 +340,7 @@ class DiscordManager extends CommunicationBridge {
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: 'https://minotar.net/helm/' + username+'.png' }
         )
         break
 
@@ -351,9 +359,11 @@ class DiscordManager extends CommunicationBridge {
   }
 
   async onTextEmbedBroadcast({ username, message, guildRank, url, overflow }) {
+
     if (username !== this.app.minecraft.bot.username) {
       apicall(username, overflow, "Guild", guildRank)
     }
+    guildRank = `${guildRank} - Sky`
 
     Logger.broadcastMessage(`${username} [${guildRank}]: ${message}`, "Event")
     switch (config.discord.other.messageMode.toLowerCase()) {
@@ -365,14 +375,14 @@ class DiscordManager extends CommunicationBridge {
             color: 0x2A2A2A,
             timestamp: new Date(),
             footer: {
-              text: guildRank + " - Sky",
+              text: guildRank,
             },
             image: {
               url: url,
             },
             author: {
               name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
+              icon_url: 'https://minotar.net/helm/' + username+'.png',
             },
           }],
         })
@@ -381,7 +391,7 @@ class DiscordManager extends CommunicationBridge {
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: 'https://minotar.net/helm/' + username+'.png' }
         )
         break
 
@@ -404,7 +414,7 @@ class DiscordManager extends CommunicationBridge {
             },
             author: {
               name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
+              icon_url: 'https://minotar.net/helm/' + username+'.png',
             },
           }],
         })
@@ -413,7 +423,7 @@ class DiscordManager extends CommunicationBridge {
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: 'https://minotar.net/helm/' + username+'.png' }
         )
         break
 
@@ -448,7 +458,7 @@ class DiscordManager extends CommunicationBridge {
       case 'webhook':
         //message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         /*this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: 'https://minotar.net/helm/' + user+'.png' }
         )*/
         break
 
@@ -472,7 +482,7 @@ class DiscordManager extends CommunicationBridge {
         },
         author: {
           name: username,
-          icon_url: 'https://www.mc-heads.net/avatar/' + icon[0],
+          icon_url: 'https://minotar.net/helm/' + icon[0],
         },
       }],
     })
@@ -528,7 +538,7 @@ class DiscordManager extends CommunicationBridge {
               timestamp: new Date(),
               author: {
                 name: `${message}`,
-                icon_url: `https://www.mc-heads.net/avatar/${username}`,
+                icon_url: `https://minotar.net/helm/${username}.png`,
               },
             },
           ],
@@ -543,7 +553,7 @@ class DiscordManager extends CommunicationBridge {
         this.app.discord.webhook = await this.getWebhook(this.app.discord, "Guild");
         this.app.discord.webhook.send({
           username: username,
-          avatarURL: `https://www.mc-heads.net/avatar/${username}`,
+          avatarURL: `https://minotar.net/helm/${username}.png`,
           embeds: [
             {
               color: color,

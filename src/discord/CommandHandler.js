@@ -23,14 +23,9 @@ class CommandHandler {
       commands.push(command);
     }
 
-    const rest = new REST({ version: "10" }).setToken(config.discord.bot.token);
+    const rest = new REST().setToken(config.discord.bot.token);
 
     const clientID = Buffer.from(config.discord.bot.token.split(".")[0], "base64").toString("ascii");
-
-    rest
-      .put(Routes.applicationGuildCommands(clientID, config.discord.bot.serverID), { body: commands })
-      .catch(console.error);
-
 
     this.prefix = config.discord.commands.prefix
     this.oldcommands = new Collection()
@@ -39,6 +34,7 @@ class CommandHandler {
       const oldcommand = new (require(`./oldcommands/${file}`))(discord)
       this.oldcommands.set(oldcommand.name, oldcommand)
     }
+    rest.put(Routes.applicationGuildCommands(clientID, config.discord.bot.serverID), { body: commands }).catch(console.error);
   }
 
   handle(message) {
@@ -97,13 +93,17 @@ class CommandHandler {
   }
 
   isCommander(member) {
-    return member.roles.cache.find(r => r.id == config.discord.commands.commandRole)
+    return (
+      member.roles.cache.some(r => r.id === config.discord.commands.commandRole) ||
+      config.discord.commands.users.includes(member.id)
+    );
   }
+
   isMod(member) {
-    return member.roles.cache.find(r => r.id == config.discord.commands.modRole)
-  }
-  isOwner(member) {
-    return member.id == this.discord.app.config.discord.ownerId
+    return (
+      member.roles.cache.some(r => r.id === config.discord.commands.modRole) ||
+      config.discord.commands.users.includes(member.id)
+    );
   }
   isDyno(member) {
     return member.id == "752236274261426212"

@@ -1,11 +1,7 @@
 const minecraftCommand = require('../../contracts/minecraftCommand');
 const fs = require('fs');
 const axios = require('axios');
-const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
-
-const uploader = new ImgurAnonymousUploader("318214bc4f4717f");
-
-
+const uploader = require('../../contracts/Imgur/imgurExport');
 
 async function upload(imageUrl) {
     try {
@@ -175,7 +171,7 @@ class DogCommand extends minecraftCommand {
         
         let dog = await getDogPic();
         this.send(`/gc ${Encode(dog)}`)
-        this.minecraft.broadcastNewImage({ username: username, image: `${dog}`, icon: 'https://www.mc-heads.net/avatar/' + username })
+        this.minecraft.broadcastNewImage({ username: username, image: `${dog}`, icon: 'https://minotar.net/helm/' + username+'.png' })
     }
 }
 

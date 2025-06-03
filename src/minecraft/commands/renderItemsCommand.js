@@ -137,6 +137,7 @@ class RenderCommand extends minecraftCommand {
     try {
       let itemNumber = 0;
       const arg = this.getArgs(message);
+      console.log(arg)
       if (!arg[0]) {
         this.send("/gc Wrong Usage: !render [name] [slot] | !render [slot]");
       }
@@ -152,7 +153,6 @@ class RenderCommand extends minecraftCommand {
           return;
         }
       }
-      console.log("1")
       const profile = await getLatestProfile(username);
 
       username = formatUsername(username, profile.profileData?.game_mode);
@@ -161,7 +161,6 @@ class RenderCommand extends minecraftCommand {
         // eslint-disable-next-line no-throw-literal
         throw `${username} has Inventory API off.`;
       }
-      console.log("3")
 
       const { i: inventoryData } = await decodeData(
         Buffer.from(profile.profile.inventory?.inv_contents?.data, "base64"),
@@ -180,6 +179,11 @@ class RenderCommand extends minecraftCommand {
       const upload = await uploadImage(renderedItem);
       
       imgurUrl = upload.url;
+      if(username.includes("♲")) {
+        username = username.replace("♲", "");
+      }
+      console.log(`${username}'s item at slot ${itemNumber}: ${imgurUrl}`);
+
       this.minecraft.broadcastImage({username:username,url:imgurUrl})
 
       //this.minecraft.broadcastImage(`${username}'s item at slot ${itemNumber}: ${imgurUrl}`)

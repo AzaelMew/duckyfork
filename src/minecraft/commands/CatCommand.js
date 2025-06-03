@@ -1,11 +1,7 @@
 const minecraftCommand = require('../../contracts/minecraftCommand');
 const fs = require('fs');
 const axios = require('axios');
-const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
-
-const uploader = new ImgurAnonymousUploader("318214bc4f4717f");
-
-
+const uploader = require('../../contracts/Imgur/imgurExport');
 
 async function upload(imageUrl) {
     try {
@@ -21,7 +17,6 @@ async function upload(imageUrl) {
         throw error; // Rethrow the error for the caller to handle
     }
 }
-
 async function imgurID(url) {
     try {
         // Fetch data from the provided URL
@@ -148,17 +143,12 @@ function Encode(url) {
   return encoded;
 }
 async function getCatPic() {
-    try {
         const imgurIDValue = await imgurID("https://api.thecatapi.com/v1/images/search");
         if (imgurIDValue) {
             return imgurIDValue;
         } else {
             return "Failed to get Imgur ID for cat picture, try again in a few seconds";
         }
-    } catch (error) {
-        console.error("getCatPic Failed", error.message);
-        return "Failed to get cat picture"; // or handle error appropriately
-    }
 }
 
 
@@ -176,7 +166,7 @@ class CatCommand extends minecraftCommand {
         
         let cat = await getCatPic();
         this.send(`/gc ${Encode(cat)}`)
-        this.minecraft.broadcastNewImage({ username: username, image: `${cat}`, icon: 'https://www.mc-heads.net/avatar/' + username })
+        this.minecraft.broadcastNewImage({ username: username, image: `${cat}`, icon: 'https://minotar.net/helm/' + username+'.png' })
     }
 }
 

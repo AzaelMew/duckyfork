@@ -1,12 +1,7 @@
 const DiscordCommand = require('../../contracts/DiscordCommand');
 const fs = require('fs');
 const axios = require('axios');
-const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
-
-const uploader = new ImgurAnonymousUploader("318214bc4f4717f");
-
-
-
+const uploader = require('../../contracts/Imgur/imgurExport');
 async function upload(imageUrl) {
     try {
         // Get the image data from the URL
@@ -151,7 +146,6 @@ async function getCatPic() {
     try {
         const imgurIDValue = await imgurID("https://random-d.uk/api/v2/random");
         if (imgurIDValue) {
-          console.log(imgurIDValue)
             return imgurIDValue;
         } else {
             return "Failed to get Imgur ID for cat picture, try again in a few seconds";

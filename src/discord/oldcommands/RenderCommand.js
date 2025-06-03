@@ -4,10 +4,9 @@ const config = require("../../../config.json");
 const axios = require("axios");
 const nbt = require('prismarine-nbt');
 const Canvas = require('canvas');
-const imgur = require('imgur-anonymous-uploader');
+const uploader = require('../../contracts/Imgur/imgurExport');
 const { url } = require('inspector');
 const util = require('util');
-const uploader = new imgur("318214bc4f4717f");
 Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
 Canvas.registerFont('./src/fonts/minecraft-bold.otf', { family: 'MinecraftBold' });
 Canvas.registerFont('./src/fonts/2_Minecraft-Italic.otf', { family: 'MinecraftItalic' });
@@ -299,7 +298,7 @@ class RenderCommand extends DiscordCommand {
                         },
                         author: {
                             name: `${username}`,
-                            icon_url: 'https://www.mc-heads.net/avatar/' + username,
+                            icon_url: 'https://minotar.net/helm/' + username+'.png',
                         },
                     }],
                 })
@@ -316,7 +315,7 @@ class RenderCommand extends DiscordCommand {
                         },
                         author: {
                             name: `${username}`,
-                            icon_url: 'https://www.mc-heads.net/avatar/' + username,
+                            icon_url: 'https://minotar.net/helm/' + username+'.png',
                         },
                     }],
                 })

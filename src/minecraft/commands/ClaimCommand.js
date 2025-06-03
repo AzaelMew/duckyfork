@@ -47,9 +47,9 @@ async function getUUIDFromUsername(username) {
     }
 }
 async function getStatsFromUUID(name, profile) {
-    let legend = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"legend");
-    let champion = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"champion");
-    let knight = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"knight");
+    let legend = readOrUpdateNumber('/tempest/level.json' ,"legend");
+    let champion = readOrUpdateNumber('/tempest/level.json' ,"champion");
+    let knight = readOrUpdateNumber('/tempest/level.json' ,"knight");
 
     try {
         if (name == undefined) {
@@ -60,10 +60,6 @@ async function getStatsFromUUID(name, profile) {
         }
         if (name == "a7cb7319ac7547f0802116f38dc5ca85") {
             rank = "champ"
-            return rank
-        }
-        if (name=="6f597f3249d740f290c3991526035a7c") {
-            rank = "ini"
             return rank
         }
         const { data } = await axios.get('http://192.168.0.7:3000/v2/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
@@ -111,25 +107,25 @@ class ClaimCommand extends minecraftCommand {
         let args = message.split(" ")
         getStatsFromUsername(username, args[1]).then(rank => {
             if(rank == "leg") {
-                this.send(`/g setrank ${username} Legend`)
+                this.warpSend(`/g setrank ${username} Legend`)
                 setTimeout(() => {
                     this.send(`/gc ${username}'s rank has been set to Legend! If this is wrong, make sure you're on your main profile, and APIs are on!`)
                 }, 1000);
             }
             if (rank == "champ") {
-                this.send(`/g setrank ${username} Champion`)
+                this.warpSend(`/g setrank ${username} Champion`)
                 setTimeout(() => {
                     this.send(`/gc ${username}'s rank has been set to Champion! If this is wrong, make sure you're on your main profile, and APIs are on!`)
                 }, 1000);
             }
             if (rank == "vet") {
-                this.send(`/g setrank ${username} Knight`)
+                this.warpSend(`/g setrank ${username} Knight`)
                 setTimeout(() => {
                     this.send(`/gc ${username}'s Your rank has been set to Knight! If this is wrong, make sure you're on your main profile, and APIs are on!`)
                 }, 1000);
             }
             if (rank == "ini") {
-                this.send(`/g setrank ${username} Recruit`)
+                this.warpSend(`/g setrank ${username} Recruit`)
                 setTimeout(() => {
                     this.send(`/gc ${username}'s rank has been set to Recruit! If this is wrong, make sure you're on your main profile, and APIs are on!`)
                 }, 1000);

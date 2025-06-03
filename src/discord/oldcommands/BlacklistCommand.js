@@ -50,7 +50,7 @@ class BlacklistCommand extends DiscordCommand {
               },
               author: {
                 name: `${args[1]}`,
-                icon_url: 'https://www.mc-heads.net/avatar/' + args[1],
+                icon_url: 'https://minotar.net/helm/' + args[1]+'.png',
               },
             }],
           })
@@ -70,7 +70,7 @@ class BlacklistCommand extends DiscordCommand {
               },
               author: {
                 name: `${args[1]}`,
-                icon_url: 'https://www.mc-heads.net/avatar/' + args[1],
+                icon_url: 'https://minotar.net/helm/' + args[1]+'.png',
               },
             }],
           })
@@ -89,7 +89,7 @@ class BlacklistCommand extends DiscordCommand {
             },
             author: {
               name: `${args[1]}`,
-              icon_url: 'https://www.mc-heads.net/avatar/' + args[1],
+              icon_url: 'https://minotar.net/helm/' + args[1]+'.png',
             },
           }],
         })
@@ -99,7 +99,7 @@ class BlacklistCommand extends DiscordCommand {
 
           // write the updated blacklist back to the file
           blacklist = blacklistedIDs.join('\n') + '\n';
-          fs.writeFileSync('blacklist.txt', blacklist, 'utf-8');
+          fs.writeFileSync('/tempest/blacklist.txt', blacklist, 'utf-8');
         }
       }
       else if (args[0] == "check") {
@@ -115,7 +115,7 @@ class BlacklistCommand extends DiscordCommand {
               },
               author: {
                 name: `${args[1]}`,
-                icon_url: 'https://www.mc-heads.net/avatar/' + args[1],
+                icon_url: 'https://minotar.net/helm/' + args[1]+'.png',
               },
             }],
           })
@@ -132,7 +132,7 @@ class BlacklistCommand extends DiscordCommand {
               },
               author: {
                 name: `${args[1]}`,
-                icon_url: 'https://www.mc-heads.net/avatar/' + args[1],
+                icon_url: 'https://minotar.net/helm/' + args[1]+'.png',
               },
             }],
           })

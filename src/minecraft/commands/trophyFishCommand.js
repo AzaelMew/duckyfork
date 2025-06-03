@@ -10,7 +10,7 @@ class TrophyFishCommand extends minecraftCommand {
 
     this.name = "trophyfish";
     this.aliases = ["tf", "trophyfishing", "trophy"];
-    this.description = "Dojo Stats of specified user.";
+    this.description = "smth to do with trophyfishing.";
     this.options = [
       {
         name: "username",

@@ -30,11 +30,10 @@ class ReqsCommand extends minecraftCommand {
         throw new Error('Invalid role. Use "Legend", "Champion", "Knight", or "Recruit".');
       }
     }
-    const recruit = readOrUpdateNumber('/srv/Tempest/bridge/level.json', "recruit");
-    const knight = readOrUpdateNumber('/srv/Tempest/bridge/level.json', "knight");
-    const champion = readOrUpdateNumber('/srv/Tempest/bridge/level.json', "champion");
-    const legend = readOrUpdateNumber('/srv/Tempest/bridge/level.json', "legend");
-
+    const recruit = readOrUpdateNumber('/tempest/level.json', "recruit");
+    const knight = readOrUpdateNumber('/tempest/level.json', "knight");
+    const champion = readOrUpdateNumber('/tempest/level.json', "champion");
+    const legend = readOrUpdateNumber('/tempest/level.json', "legend");
 
     this.send(`/gc Rank Requirements; Recruit - Skyblock Level ${recruit} | Knight - Skyblock Level ${knight} | Champion - Skyblock Level ${champion} | Legend - Skyblock Level ${legend}`)
   }

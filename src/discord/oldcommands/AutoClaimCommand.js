@@ -111,9 +111,9 @@ async function getGMemberFromUUID(uuid, message) {
   }
 }
 async function getActivity(uuid, rank, xp) {
-  let legend = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"legend");
-  let champion = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"champion");
-  let knight = readOrUpdateNumber('/srv/Tempest/bridge/level.json' ,"knight");
+  let legend = readOrUpdateNumber('/tempest/level.json' ,"legend");
+  let champion = readOrUpdateNumber('/tempest/level.json' ,"champion");
+  let knight = readOrUpdateNumber('/tempest/level.json' ,"knight");
   
   legend = legend * 100
   champion = champion * 100
@@ -128,7 +128,6 @@ async function getActivity(uuid, rank, xp) {
     }
   }
 
-  if(name=="raffalt") return
   if(rank=="Elder") return;
   if(rank=="Guild Master") return;
   if (newlvl >= legend) {
@@ -181,7 +180,7 @@ class AutoclaimCommand extends DiscordCommand {
       for (let index = 0; index < ini.length; ++index) {
         let el = ini[index]
         setTimeout(() => {
-          this.sendMinecraftMessage(`/g setrank ${el}`)
+          this.sendPromoteMessage(`/g setrank ${el}`)
         }, index * interval);
       }
     })

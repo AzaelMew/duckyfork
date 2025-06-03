@@ -13,7 +13,7 @@ async function getStab() {
         try {
             axios.get('https://waifu.it/api/v4/stab', {
                 headers: {
-                    Authorization: "NTM3MzMxNzk3OTA2OTQ4MTA3.MTczMDAzOTQyMw--.68be21ac0",
+                    Authorization: "MTE1ODczMTg5Mjk2MzQwOTk3.MTc0MDgyOTY5Mw--.dda9bc1a1eb",
                 }
             })
                 .then(response => {

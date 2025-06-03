@@ -18,9 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const { setInterval } = require('timers/promises');
 const Canvas = require('canvas');
-const imgur = require('imgur-anonymous-uploader');
+const uploader = require('../../contracts/Imgur/imgurExport');
 const { url } = require('inspector');
-const uploader = new imgur("318214bc4f4717f");
 
 let retsu = ""
 let mes = "";
@@ -227,13 +226,13 @@ function Encode(url) {
   return encoded;
 }
 function makeid(length) {
-  var result           = '';
-  var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  var result = '';
+  var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   var charactersLength = characters.length;
-  for ( var i = 0; i < length; i++ ) {
+  for (var i = 0; i < length; i++) {
     result += characters.charAt(Math.floor(Math.random() * charactersLength));
   }
- return result;
+  return result;
 }
 async function apicall(message) {
   try {
@@ -316,35 +315,59 @@ class StateHandler extends eventHandler {
       );
       const uuid = await getUUID(username);
       if (config.minecraft.guildRequirements.enabled) {
-        const [profile] = await Promise.all([ getLatestProfile(uuid)]);
-        let meetRequirements = false;
-        const skyblockLevel = (profile.profile?.leveling?.experience || 0) / 100 ?? 0;
-
-        if (
-          skyblockLevel > config.minecraft.guildRequirements.requirements.skyblockLevel &&
-          config.minecraft.guildRequirements.requirements.skyblockLevel > 0
-        ) {
-          meetRequirements = true;
-        }
-
-        bot.chat(
-          `/oc ${username} ${meetRequirements ? "meets" : "Doesn't meet"} Requirements.  SB Level: ${skyblockLevel.toLocaleString()}`,
-        );
-        await delay(1000);
-
-        if (meetRequirements === true) {
-          if (config.minecraft.guildRequirements.autoAccept === true) {
-            bot.chat(`/guild accept ${username}`);
+        const output = await Promise.all([getLatestProfile(uuid)]);
+        let newlvl = 0
+        let blacklist = fs.readFileSync('/tempest/blacklist.txt', "utf-8")
+        if (!blacklist.includes(uuid)) {
+          for (let b = 0; b < Object.keys(output[0].profiles).length; b++) {
+            let profile = output[0].profiles[b]
+            if (newlvl < profile.members[uuid].leveling?.experience) {
+              newlvl = profile.members[uuid].leveling?.experience
+            }
           }
+          let meetRequirements = false;
+          const skyblockLevel = newlvl / 100 ?? 0;
 
+          if (
+            skyblockLevel > config.minecraft.guildRequirements.requirements.skyblockLevel &&
+            config.minecraft.guildRequirements.requirements.skyblockLevel > 0
+          ) {
+            meetRequirements = true;
+          }
+          console.log(
+            `/oc [STATCHECK] ${username}${meetRequirements ? "meets" : "doesn't meet"} the requirements. SB Level: ${skyblockLevel.toLocaleString()}`,
+          )
+          bot.chat(
+            `/oc [STATCHECK] ${username}${meetRequirements ? "meets" : "doesn't meet"} the requirements. SB Level: ${skyblockLevel.toLocaleString()}`,
+          );
+          await delay(1000);
+
+          if (meetRequirements === true) {
+            if (config.minecraft.guildRequirements.autoAccept === true) {
+              bot.chat(`/guild accept ${username}`);
+            }
+
+            const statsEmbed = new EmbedBuilder()
+              .setColor(2067276)
+              .setTitle(`${username} has requested to join the Guild!`)
+              .setDescription(`Skyblock level: ${skyblockLevel.toLocaleString()}`)
+
+              .setThumbnail(`https://minotar.net/helm/${username}.png`)
+
+            await client.channels.cache.get(`${config.discord.channels.loggingChannel}`).send({ embeds: [statsEmbed] });
+          }
+        } else {
+          bot.chat(
+            `/oc ${username} is blacklisted from the guild, do not accept.`,
+          );
           const statsEmbed = new EmbedBuilder()
-            .setColor(2067276)
-            .setTitle(`${username} has requested to join the Guild!`)
-            .setDescription(`Skyblock level: ${skyblockLevel.toLocaleString()}`)
+              .setColor(2067276)
+              .setTitle(`${username} has been blocked from joining by the blacklist`)
+              .setDescription(`Skyblock level: ${skyblockLevel.toLocaleString()}`)
 
-            .setThumbnail(`https://www.mc-heads.net/avatar/${username}`)
+              .setThumbnail(`https://minotar.net/helm/${username}.png`)
 
-          await client.channels.cache.get(`${config.discord.channels.loggingChannel}`).send({ embeds: [statsEmbed] });
+            await client.channels.cache.get(`${config.discord.channels.officerChannel}`).send({ embeds: [statsEmbed] });
         }
       }
     }
@@ -827,8 +850,8 @@ class StateHandler extends eventHandler {
             let link = decode(message2[i])
             message2 = message.replace(temp, link)
             if (link.endsWith(".jpg") || link.endsWith(".png") || link.endsWith(".jpeg") || link.endsWith(".webp") || link.endsWith(".gif")) {
-              if(link.includes("img.azael.moe")){
-                link = link.replace(/https:\/\/img\.azael\.moe\//gm,"https://img.azael.moe/r/")
+              if (link.includes("img.azael.moe")) {
+                link = link.replace(/https:\/\/img\.azael\.moe\//gm, "https://img.azael.moe/r/")
               }
               this.minecraft.broadcastTextEmbed({
                 username: username,
@@ -847,7 +870,7 @@ class StateHandler extends eventHandler {
             }
           }
         }
-  
+
       }
       if (this.isSoopyMessage(message)) {
         const regex = /\<ItemSharing:(\d+)\>/g;
@@ -862,22 +885,24 @@ class StateHandler extends eventHandler {
               message: newmessage,
               guildRank: guildRank,
               url: responseurl,
-              overflow: overflow.replace(itemNumber,Encode(responseurl))
+              overflow: overflow.replace(itemNumber, Encode(responseurl))
             })
             return this.bot.chat(`/gc ${username}: ${responseurl}`)
           })
         }
       }
-      this.minecraft.broadcastMessage({
-        fullMessage: colouredMessage,
-        chat: chatType,
-        chatType,
-        username,
-        rank,
-        guildRank,
-        message,
-        color: 0x2A2A2A,
-      });
+      else{
+        this.minecraft.broadcastMessage({
+          fullMessage: colouredMessage,
+          chat: chatType,
+          chatType,
+          username,
+          rank,
+          guildRank,
+          message,
+          color: 0x2A2A2A,
+        });
+      }
     }
 
     if (this.isCommand(match.groups.message)) {
@@ -886,7 +911,7 @@ class StateHandler extends eventHandler {
   }
 
   isDiscordMessage(message) {
-    if(message.includes("<ItemSharing")){
+    if (message.includes("<ItemSharing")) {
       return false;
     }
     const isDiscordMessage = /^(?<username>(?!https?:\/\/)[^\s»:>]+)\s*[»:>]\s*(?<message>.*)/;
@@ -1088,11 +1113,11 @@ class StateHandler extends eventHandler {
     return message.includes("has muted the guild chat for") && !message.includes(":");
   }
   isLogMessage(message) {
-    let regex = /^[A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2} [A-Z]{3}:/gm;    
+    let regex = /^[A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2} [A-Z]{3}:/gm;
     if (regex.test(message)) {
-      retsu += message +"\n"
+      retsu += message + "\n"
     }
-    if(message.includes("-----------------------------------------------------")){
+    if (message.includes("-----------------------------------------------------")) {
       return retsu
     }
   }

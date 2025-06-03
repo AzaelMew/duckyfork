@@ -1,5 +1,5 @@
 const CommunicationBridge = require("../contracts/CommunicationBridge.js");
-const { replaceVariables } = require("../contracts/helperFunctions.js");
+const { replaceVariables, generateID } = require("../contracts/helperFunctions.js");
 const StateHandler = require("./handlers/StateHandler.js");
 const ErrorHandler = require("./handlers/ErrorHandler.js");
 const ChatHandler = require("./handlers/ChatHandler.js");
@@ -8,11 +8,22 @@ const config = require("../../config.json");
 const mineflayer = require("mineflayer");
 const Logger = require("../Logger.js");
 const Filter = require("bad-words");
+const axios = require("axios");
 const { Console } = require("winston/lib/winston/transports/index.js");
 const filter = new Filter();
 const fileredWords = config.discord.other.filterWords ?? "";
 filter.addWords(...fileredWords);
-
+async function apicall(message) {
+  try {
+    const response = await axios.post('http://192.168.0.6:3001/api/command', { message: message }, { headers: { Authorization: "yonkowashere" } })
+  } catch (error) {
+    if (error.code === 'ECONNREFUSED') {
+      console.error('Connection refused: Aria is offline');
+    } else {
+      console.error('An error occurred:', error.message);
+    }
+  }
+}
 class MinecraftManager extends CommunicationBridge {
   constructor(app) {
     super();
@@ -33,6 +44,7 @@ class MinecraftManager extends CommunicationBridge {
     this.chatHandler.registerEvents(this.bot);
 
     require("./other/eventNotifier.js");
+    require("./other/autoClaimAndInactive.js")
     require("./other/skyblockNotifier.js");
   }
 
@@ -83,8 +95,11 @@ class MinecraftManager extends CommunicationBridge {
         successfullySent = true;
       }
     };
+
+    await apicall(`${chat} ${message} ${generateID(10)}`)
+
     bot.on("message", messageListener);
-    this.bot.chat(`${chat} ${message}`);
+    this.bot.chat(`${chat} ${message} ${generateID(10)}`);
 
     setTimeout(() => {
       bot.removeListener("message", messageListener);

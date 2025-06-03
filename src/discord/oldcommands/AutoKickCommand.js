@@ -49,7 +49,7 @@ async function getGMemberFromUUID(uuid, message) {
       return "This player is not in our guild.";
     }
 
-    let currentNumber = readOrUpdateNumber('/srv/Tempest/bridge/level.json', "recruit") * 100;
+    let currentNumber = readOrUpdateNumber('/tempest/level.json', "recruit") * 100;
 
     for (let i = 0; i < data.guild.members.length; i++) {
       await new Promise(resolve => setTimeout(resolve, 150));
@@ -138,7 +138,7 @@ class AutoKickCommand extends DiscordCommand {
       let el = ini[index];
       setTimeout(() => {
         console.log(`Kicking member: ${el}`);
-        this.sendMinecraftMessage(`/g kick ${el} You do not meet the reqs for the guild.`);
+        this.sendPromoteMessage(`/g kick ${el} You do not meet the reqs for the guild.`);
       }, index * interval);
     }
 

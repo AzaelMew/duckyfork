@@ -90,7 +90,7 @@ class SkillsCommand extends DiscordCommand {
             },
             author: {
               name: `${user}'s skills`,
-              icon_url: 'https://www.mc-heads.net/avatar/' + user,
+              icon_url: 'https://minotar.net/helm/' + user+'.png',
             },
           }],
         })
@@ -107,7 +107,7 @@ class SkillsCommand extends DiscordCommand {
           },
           author: {
             name: `${user}'s skills`,
-            icon_url: 'https://www.mc-heads.net/avatar/' + user,
+            icon_url: 'https://minotar.net/helm/' + user+'.png',
           },
         }],
       })

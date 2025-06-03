@@ -4,7 +4,7 @@ const { Embed } = require("../../contracts/embedHandler.js");
 const axios = require("axios")
 const fs = require('fs');
 
-let dataFilePath = "/srv/Tempest/bridge/guildData.json"
+let dataFilePath = "/tempest/guildData.json"
 let predeterminedRanks = ['Guild Master', 'Elder', 'Legend', 'Champion', 'Knight', 'Recruit'];
 
 function writeDataToFile(data) {

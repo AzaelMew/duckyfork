@@ -24,9 +24,7 @@ class StateHandler {
 
     Logger.discordMessage("Guild ready, successfully fetched " + guild.name);
 
-    if (config.verification.autoUpdater) {
-      require("../other/updateUsers.js");
-    }
+
 
     channel.send({
       embeds: [

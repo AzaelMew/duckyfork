@@ -46,17 +46,17 @@ if (config.minecraft.skyblockEventsNotifications.enabled) {
 
         const cTime = getCustomTime(customTime, event);
         if (cTime.length !== 0 && cTime.includes(minutes.toString())) {
-          eventBOT.warpSend(`/gc [EVENT] ${eventData.name}${extraInfo}: Starting in ${minutes}m! {${makeid(12)}}`);
+          eventBOT.eventSend(`/gc [EVENT] ${eventData.name}${extraInfo}: Starting in ${minutes}m! {${makeid(16)}}`);
           await delay(1500);
         }
 
         if (minutes == 0) {
-          eventBOT.warpSend(`/gc [EVENT] ${eventData.name}${extraInfo}: Starting now! {${makeid(12)}}`,);
+          eventBOT.eventSend(`/gc [EVENT] ${eventData.name}${extraInfo}: Starting now! {${makeid(16)}}`,);
           await delay(1500);
         }
       }
     } catch (e) {
-      console.log(e);
+      //console.log(e);
       /* empty */
     }
   }, 60000);

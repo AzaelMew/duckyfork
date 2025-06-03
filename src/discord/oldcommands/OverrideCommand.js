@@ -13,24 +13,20 @@ class OverrideCommand extends DiscordCommand {
 
   onCommand(message) {
     let args = message.content.trim().split(/\s+/);
-
     if (args.length < 2 || args[1].toLowerCase() !== 'sky') {
       return;
     }
     
     // Remove the command and the keyword 'aria'
-    console.log(args)
     args.shift(); // Remove the command part
-    console.log(args)
     args.shift(); // Remove the 'aria' part
-    console.log(args)
     if (args.length == 0) {
       return message.reply(`No command specified`);
     }
 
     let command = args.join(' ');
 
-    this.sendMinecraftMessage(`/${command}`);
+    this.sendPromoteMessage(`/${command}`);
 
     message.reply(`\`/${command}\` has been executed in TempestSky`);
 }

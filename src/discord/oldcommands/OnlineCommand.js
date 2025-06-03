@@ -4,7 +4,7 @@ const { Embed } = require("../../contracts/embedHandler.js");
 const axios = require("axios")
 const fs = require('fs');
 
-let dataFilePath = "/srv/Tempest/bridge/guildData.json"
+let dataFilePath = "/tempest/guildData.json"
 let predeterminedRanks = ['Guild Master', 'Elder', 'Legend', 'Champion', 'Knight', 'Recruit'];
 
 function writeDataToFile(data) {
@@ -30,7 +30,9 @@ const executeCommand = async (bot) => {
     };
 
     bot.on("message", listener);
-    bot.chat("/g online");
+    setTimeout(() => {
+      bot.chat("/g online");
+    }, 150);
 
     setTimeout(() => {
       bot.removeListener("message", listener);
@@ -103,7 +105,10 @@ const deepMergeGuildData = (data1, data2) => {
   // Combine totalMembers and onlineMembers as numbers
   const totalMembers = (parseInt(data1.totalMembers, 10) || 0) + (parseInt(data2.totalMembers, 10) || 0);
   const onlineMembers = (parseInt(data1.onlineMembers, 10) || 0) + (parseInt(data2.onlineMembers, 10) || 0);
-
+  const skyTotalMembers = parseInt(data1.totalMembers, 10);
+  const ariaTotalMembers = parseInt(data2.totalMembers, 10);
+  const skyOnlineMembers = parseInt(data1.onlineMembers, 10);
+  const ariaOnlineMembers = parseInt(data2.onlineMembers, 10);
   // Merge online array based on rank
   const onlineMap = new Map();
 
@@ -127,6 +132,10 @@ const deepMergeGuildData = (data1, data2) => {
   return {
     totalMembers: totalMembers.toString(),
     onlineMembers: onlineMembers.toString(),
+    skyOnlineMembers: skyOnlineMembers.toString(),
+    ariaOnlineMembers: ariaOnlineMembers.toString(),
+    skyTotalMembers: skyTotalMembers.toString(),
+    ariaTotalMembers: ariaTotalMembers.toString(),
     online,
   };
 };
@@ -145,8 +154,8 @@ class GuildList extends DiscordCommand {
     let skyData = await executeCommand(bot)
     const { data } = await axios.post('http://192.168.0.6:3001/api/online', { message: "a" }, { headers: { Authorization: "yonkowashere" } })
     const combinedData = deepMergeGuildData(skyData, data.data)
-    const description = `**Total Members** ${combinedData.totalMembers}\n**Online Members:** ${combinedData.onlineMembers}\n${sortOnline(combinedData.online).join("\n")}`;
-    const embed = new Embed("#2ECC71", "Online Members", description.replace("✦ TempestBridge","").replace("✦ MrTheAFK",""));
+    const description = `**Total Members:** ${combinedData.totalMembers}   |   (${combinedData.skyTotalMembers}/${combinedData.ariaTotalMembers})\n**Online Members:** ${combinedData.onlineMembers}   |   (${combinedData.skyOnlineMembers}/${combinedData.ariaOnlineMembers})\n${sortOnline(combinedData.online).join("\n")}`;
+    const embed = new Embed("#2ECC71", "Online Members", description,"• Numbers inside brackets are Sky/Aria counts");
 
     cat.channel.send({
       embeds: [embed],

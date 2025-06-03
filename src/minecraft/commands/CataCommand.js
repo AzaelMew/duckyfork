@@ -35,18 +35,48 @@ async function getDungeonFromUUID(name) {
     if (name == "f03695547707486ab2308518f04102f7") return
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
     let lvl = data.data[0].dungeons?.catacombs?.skill?.levelWithProgress || 0
-    if (lvl == 50) {
+    if(lvl == 50){
       let total = data.data[0].dungeons?.catacombs?.skill?.totalXp;
       let newNum = total - 569809640
-      let overflow = newNum / 200000000
+      let overflow = newNum/200000000
       lvl = lvl + overflow
     }
     let h = data.data[0].dungeons?.classes?.healer?.levelWithProgress || 0
     let m = data.data[0].dungeons?.classes?.mage?.levelWithProgress || 0
-    let b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress || 0
     let a = data.data[0].dungeons?.classes?.archer?.levelWithProgress || 0
+    let b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress || 0
     let t = data.data[0].dungeons?.classes?.tank?.levelWithProgress || 0
     let av = ((h + m + b + a + t) / 5)
+    if(h == 50){
+      let total = data.data[0].dungeons?.classes?.healer?.totalXp;
+      let newNum = total - 569809640
+      let overflow = newNum/200000000
+      h = h + overflow
+    }
+    if(m == 50){
+      let total = data.data[0].dungeons?.classes?.mage?.totalXp;
+      let newNum = total - 569809640
+      let overflow = newNum/200000000
+      m = m + overflow
+    }
+    if(b == 50){
+      let total = data.data[0].dungeons?.classes?.berserk?.totalXp;
+      let newNum = total - 569809640
+      let overflow = newNum/200000000
+      b = b + overflow
+    }
+    if(a == 50){
+      let total = data.data[0].dungeons?.classes?.archer?.totalXp;
+      let newNum = total - 569809640
+      let overflow = newNum/200000000
+      a = a + overflow
+    }
+    if(t == 50){
+      let total = data.data[0].dungeons?.classes?.tank?.totalXp;
+      let newNum = total - 569809640
+      let overflow = newNum/200000000
+      t = t + overflow
+    }
     let secrets = data.data[0].talismans.secrets
 
     let stats = "˚**Cata**:\n➣ " + lvl.toFixed(2) + "˚ **;Average**:\n➣ " + av.toFixed(2) + "˚ **;Archer**:\n➣ " + a.toFixed(2) + "˚ **;Berserk**:\n➣ " + b.toFixed(2) + "˚ **;Healer**:\n➣ " + h.toFixed(2) + "˚ **;Mage**:\n➣ " + m.toFixed(2) + "˚ **;Tank**:\n➣ " + t.toFixed(2)+"˚ **;Secrets**:\n➣ " + secrets

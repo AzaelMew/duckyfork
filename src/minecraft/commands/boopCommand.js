@@ -40,13 +40,8 @@ class BoopCommand extends minecraftCommand {
       this.isOnCooldown = true;
       // CREDITS: @jaxieflaxie for finding this cooldown reset
       setTimeout(() => {
-        bot.chat(
-          `/w ${
-            bot.username
-          } jaxieflaxie is the best wristspasm member! your cool if u see this - ${helperFunctions.generateID(24)}`,
-        );
         setTimeout(() => {
-          bot.chat(`/w ${bot.username} ${helperFunctions.generateID(48)}`);
+          bot.chat(`/w ${bot.username}`);
           this.isOnCooldown = false;
         }, 30000);
       }, 30000);

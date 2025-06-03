@@ -159,7 +159,7 @@ class NetworthCommand extends DiscordCommand {
             },
             author: {
               name: `${user}'s networth`,
-              icon_url: 'https://www.mc-heads.net/avatar/' + user,
+              icon_url: 'https://minotar.net/helm/' + user+'.png',
             },
           }],
         })
@@ -176,7 +176,7 @@ class NetworthCommand extends DiscordCommand {
             },
             author: {
               name: `${user}'s networth`,
-              icon_url: 'https://www.mc-heads.net/avatar/' + user,
+              icon_url: 'https://minotar.net/helm/' + user+'.png',
             },
           }],
         })

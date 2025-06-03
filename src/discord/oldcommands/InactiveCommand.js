@@ -6,8 +6,7 @@ let kickables = []
 
 function toMilli(days){
   return days * 86400000;
-}
-
+};
 async function getUUIDFromUsername(username) {
   if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
     return "Error"
@@ -18,11 +17,6 @@ async function getUUIDFromUsername(username) {
     let user = username
     return data.id
   }
-}
-async function getUsernameFromUUID(uuid) {
-    const { data } = await axios.get('https://sessionserver.mojang.com/session/minecraft/profile/' + uuid)
-    let username = data.name
-    return username
 }
 async function getGMemberFromUUID(uuid, message) {
   try {
@@ -61,9 +55,7 @@ async function getGMemberFromUUID(uuid, message) {
   } catch (error) {
     console.error("Error fetching guild data:", error);
   }
-}
-
-
+};
 async function getActivity(uuid, message, rank) {
   try {
     const { data } = await axios.get(`https://api.hypixel.net/v2/player?uuid=${uuid}&key=${config.minecraft.API.hypixelAPIkey}`);
@@ -92,12 +84,10 @@ async function getActivity(uuid, message, rank) {
     console.error("Error fetching player data:", error);
     return [];
   }
-}
-
-
+};
 async function getGMemberFromUsername(username, message) {
   return await getGMemberFromUUID(await getUUIDFromUsername(username), message)
-}
+};
 class InactiveCommand extends DiscordCommand {
   constructor(discord) {
     super(discord)
