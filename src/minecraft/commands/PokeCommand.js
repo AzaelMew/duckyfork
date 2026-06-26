@@ -51,7 +51,7 @@ class PokeCommand extends minecraftCommand {
   //      onFuckEmbedBroadcast({ username, message, url}) {
 
   onCommand(username, message) {
-    let target = message.split(" ").slice(1).join(" ");
+    const target = message.split(" ").slice(1).join(" ");
     getPoke().then(a => {
         this.send(`/gc ${username} has poked ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has poked ${target}`,url:a })

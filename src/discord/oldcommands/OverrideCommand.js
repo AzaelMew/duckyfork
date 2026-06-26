@@ -12,7 +12,7 @@ class OverrideCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = message.content.trim().split(/\s+/);
+    const args = message.content.trim().split(/\s+/);
 
     if (args.length < 2 || args[1].toLowerCase() !== 'sky') {
       return;
@@ -28,7 +28,7 @@ class OverrideCommand extends DiscordCommand {
       return message.reply(`No command specified`);
     }
 
-    let command = args.join(' ');
+    const command = args.join(' ');
 
     this.sendMinecraftMessage(`/${command}`);
 

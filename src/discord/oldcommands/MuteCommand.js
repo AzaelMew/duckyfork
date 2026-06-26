@@ -14,9 +14,9 @@ class MuteCommand extends DiscordCommand {
   }
 
   async onCommand(message) {
-    let args = this.getArgs(message)
-    let user = args.shift()
-    let time = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
+    const time = args.shift()
 
     this.sendMinecraftMessage(`/g mute ${user ? user : ''} ${time ? time : ''}`)
 

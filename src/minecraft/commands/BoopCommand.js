@@ -11,7 +11,7 @@ class BoopCommand extends minecraftCommand {
   }
 
   onCommand(username, message) {
-    let target = message.split(" ")
+    const target = message.split(" ")
     this.send(`/boop ${target[1]}`)
   }
 }

@@ -23,8 +23,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -39,21 +39,21 @@ async function getSkillsFromUUID(name) {
     if (name == "f03695547707486ab2308518f04102f7") return
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
 
-    let farming = data.data[0]?.skills?.farming.level
-    let mining = data.data[0]?.skills?.mining.level
-    let combat = data.data[0]?.skills?.combat.level
-    let foraging = data.data[0]?.skills?.foraging.level
-    let fishing = data.data[0]?.skills?.fishing.level
-    let enchant = data.data[0]?.skills?.enchanting.level
-    let alch = data.data[0]?.skills?.alchemy.level
-    let carp = data.data[0]?.skills?.carpentry.level
-    let rune = data.data[0]?.skills?.runecrafting.level
-    let soci = data.data[0]?.skills?.social.level
-    let taming = data.data[0]?.skills?.taming.level
+    const farming = data.data[0]?.skills?.farming.level
+    const mining = data.data[0]?.skills?.mining.level
+    const combat = data.data[0]?.skills?.combat.level
+    const foraging = data.data[0]?.skills?.foraging.level
+    const fishing = data.data[0]?.skills?.fishing.level
+    const enchant = data.data[0]?.skills?.enchanting.level
+    const alch = data.data[0]?.skills?.alchemy.level
+    const carp = data.data[0]?.skills?.carpentry.level
+    const rune = data.data[0]?.skills?.runecrafting.level
+    const soci = data.data[0]?.skills?.social.level
+    const taming = data.data[0]?.skills?.taming.level
 
-    let sa = round((farming + mining + combat + foraging + fishing + enchant + alch + taming + carp) / 9, 1)
+    const sa = round((farming + mining + combat + foraging + fishing + enchant + alch + taming + carp) / 9, 1)
 
-    let skills = `˚**Skill Avg**:\n➣ ${sa}; **Farm**:\n➣ ${farming}; **Mine**:\n➣ ${mining}; **Comb**:\n➣ ${combat}; **Forage**:\n➣ ${foraging}; **Fish**:\n➣ ${fishing}; **Ench**:\n➣ ${enchant}; **Alch**:\n➣ ${alch}; **Carp**:\n➣ ${carp}; **Rune**:\n➣ ${rune}; **Soci**:\n➣ ${soci}; **Taming**:\n➣ ${taming}`
+    const skills = `˚**Skill Avg**:\n➣ ${sa}; **Farm**:\n➣ ${farming}; **Mine**:\n➣ ${mining}; **Comb**:\n➣ ${combat}; **Forage**:\n➣ ${foraging}; **Fish**:\n➣ ${fishing}; **Ench**:\n➣ ${enchant}; **Alch**:\n➣ ${alch}; **Carp**:\n➣ ${carp}; **Rune**:\n➣ ${rune}; **Soci**:\n➣ ${soci}; **Taming**:\n➣ ${taming}`
     return skills
   }
   catch (error) {
@@ -74,7 +74,7 @@ class SkillsCommand extends minecraftCommand {
 
   async onCommand(username, message) {
   
-    let args = message.split(" ")
+    const args = message.split(" ")
     if (message.endsWith("!skills")) {
       getSkillsFromUsername(username).then(skills => {
         if (skills.includes("[ERROR]")) {

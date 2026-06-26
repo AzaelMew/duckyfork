@@ -11,7 +11,7 @@ let lastRun
 async function getSlowClap() {
     return new Promise((resolve, reject) => {
         try {
-            let url = ['https://api.otakugifs.xyz/gif?reaction=slowclap','https://api.otakugifs.xyz/gif?reaction=clap']
+            const url = ['https://api.otakugifs.xyz/gif?reaction=slowclap','https://api.otakugifs.xyz/gif?reaction=clap']
              axios.get(url[Math.round(Math.random())])
                 .then(response => {
                     const data = response.data;
@@ -56,7 +56,7 @@ class SlowClapCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        let args = this.getArgs(message)
+        const args = this.getArgs(message)
 
         getSlowClap().then(SlowClap => {
             if (SlowClap == "Please wait 5 seconds before running this command again") {

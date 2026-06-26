@@ -438,7 +438,7 @@ class DiscordManager extends CommunicationBridge {
     Logger.broadcastMessage(message, "Event");
 
     const channel = await this.stateHandler.getChannel("Guild");
-    let icon = username.split("'")
+    const icon = username.split("'")
     channel.send({
       embeds: [{
         description: message,

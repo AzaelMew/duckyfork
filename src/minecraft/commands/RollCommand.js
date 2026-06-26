@@ -29,7 +29,7 @@ class PingCommand extends minecraftCommand {
   }
 
   onCommand(username, message) {
-    let args = message.split(" ")
+    const args = message.split(" ")
 
     if (args[1] != undefined){
       roll(username, args[1]).then(rolls => {

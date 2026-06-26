@@ -7,7 +7,7 @@ const Canvas = require('canvas');
 const imgur = require('imgur-anonymous-uploader');
 const { url } = require('inspector');
 const util = require('util');
-const uploader = new imgur("318214bc4f4717f");
+const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
 Canvas.registerFont('./src/fonts/minecraft-bold.otf', { family: 'MinecraftBold' });
 Canvas.registerFont('./src/fonts/2_Minecraft-Italic.otf', { family: 'MinecraftItalic' });
@@ -35,8 +35,8 @@ function charInc(str, int) {
     const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let incrementedStr = '';
     for (let i = 0; i < str.length; i++) {
-        let char = str[i];
-        let index = charSet.indexOf(char);
+        const char = str[i];
+        const index = charSet.indexOf(char);
 
         if (index == -1) {
             incrementedStr += char;
@@ -48,7 +48,7 @@ function charInc(str, int) {
             while (offset < 0) {
                 offset += charSet.length
             }
-            let nextChar = charSet[offset];
+            const nextChar = charSet[offset];
             incrementedStr += nextChar;
         }
     }
@@ -58,13 +58,13 @@ function decode(string) {
     if (!string.startsWith('l$')) {
         throw new Error('String does not appear to be in STuF');
     }
-    let prefix = string[2];
-    let suffix = string[3];
-    let dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-    let urlBody = string.slice(string.indexOf('|') + 1);
+    const prefix = string[2];
+    const suffix = string[3];
+    const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
+    const urlBody = string.slice(string.indexOf('|') + 1);
 
-    let first9 = urlBody.slice(0, 9 - dotIndices.length);
-    let then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
+    const first9 = urlBody.slice(0, 9 - dotIndices.length);
+    const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
 
     let url = first9 + then;
     url = charInc(url, -1)
@@ -120,7 +120,7 @@ function Encode(url) {
         encoded += '0';
     }
 
-    let dotIndices = [];
+    const dotIndices = [];
     for (let i = 0; (i < url.length) && (i <= 8); i++) {
         if (url[i] === '.') {
             dotIndices.push(i);
@@ -129,9 +129,9 @@ function Encode(url) {
     }
 
     let first9 = url.substring(0, 9)
-    let then = url.substring(9).replace(/\./g, '^');
+    const then = url.substring(9).replace(/\./g, '^');
     first9 = first9.replace(/\./g, '');
-    let shifted = charInc(first9 + then, 1)
+    const shifted = charInc(first9 + then, 1)
 
     encoded += dotIndices.map(index => index.toString()).join('') + '|';
     encoded += shifted
@@ -237,7 +237,7 @@ async function getData(message) {
     }
 
     if (itemNumber < 1 || itemNumber > 9 || !itemNumber)
-        return "Invalid item number. Must be between 1 and 9."
+        {return "Invalid item number. Must be between 1 and 9."}
 
     const searchedPlayer = await getPlayer(username, profile).catch((err) => {
         return err
@@ -282,10 +282,10 @@ class RenderCommand extends DiscordCommand {
      onCommand(message) {
         getData(message.content).then(returnurl => {
             returnurl = returnurl.split("AWSSAW")
-            let username = returnurl[1]
+            const username = returnurl[1]
             returnurl = returnurl[0]
             if(returnurl.toString().includes("imgur")){
-                let game = Encode(returnurl)
+                const game = Encode(returnurl)
                 this.sendMinecraftMessage(`/gc ${username}: ${game}`)
                 message.channel.send({
                     embeds: [{

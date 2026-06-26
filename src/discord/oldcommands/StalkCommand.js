@@ -10,7 +10,7 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        let uuid = data.id
+        const uuid = data.id
         return data.id
     }
 }
@@ -197,8 +197,8 @@ class StalkCommand extends DiscordCommand {
     onCommand(message) {
         
 
-        let args = this.getArgs(message)
-        let user = args.shift()
+        const args = this.getArgs(message)
+        const user = args.shift()
         try {
             getLocationFromUsername(user).then(location => {
                 if (location == "Player is Offline") {

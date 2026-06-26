@@ -13,7 +13,7 @@ class RelogCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
+    const args = this.getArgs(message)
 
     if (args.length == 0) {
       return this.relogWithDelay(message)

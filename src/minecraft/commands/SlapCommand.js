@@ -51,7 +51,7 @@ class SlapCommand extends minecraftCommand {
   //      onFuckEmbedBroadcast({ username, message, url}) {
 
   onCommand(username, message) {
-    let target = message.split(" ").slice(1).join(" ");
+    const target = message.split(" ").slice(1).join(" ");
     getSlap().then(a => {
         this.send(`/gc ${username} has slapped ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has slapped ${target}`,url:a })

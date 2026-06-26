@@ -1,7 +1,7 @@
 const config = require("../../../config.json");
 const imgur = require('imgur-anonymous-uploader');
 
-const uploader = new imgur("318214bc4f4717f");
+const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 
 
 async function uploadImage(image) {

@@ -51,7 +51,7 @@ class PatCommand extends minecraftCommand {
   //      onFuckEmbedBroadcast({ username, message, url}) {
 
   onCommand(username, message) {
-    let target = message.split(" ").slice(1).join(" ");
+    const target = message.split(" ").slice(1).join(" ");
     getPat().then(a => {
         this.send(`/gc ${username} pat ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `pat ${target}`,url:a })

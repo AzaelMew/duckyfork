@@ -38,7 +38,7 @@ async function getUUIDFromUsername(username) {
 }
 async function getUsernameFromUUID(uuid) {
   const { data } = await axios.get('https://sessionserver.mojang.com/session/minecraft/profile/' + uuid)
-  let username = data.name
+  const username = data.name
   return username
 }
 async function getGMemberFromUUID(uuid, message) {
@@ -49,16 +49,16 @@ async function getGMemberFromUUID(uuid, message) {
     const { data } = await axios.get(`https://api.hypixel.net/v2/guild?key=${config.minecraft.API.hypixelAPIkey}&player=` + uuid)
     try {
       if (data.guild.name_lower != "bakacord") {
-        let ret = "This player is not in our guild."
+        const ret = "This player is not in our guild."
         return ret
       }
     }
     catch {
-      let ret = "Please confirm the name of the player you're trying to look up."
+      const ret = "Please confirm the name of the player you're trying to look up."
       return ret
     }
     if (data.guild.name_lower != "bakacord") {
-      let ret = "This player is not in our guild."
+      const ret = "This player is not in our guild."
       return ret
     }
     else {
@@ -74,11 +74,11 @@ async function getGMemberFromUUID(uuid, message) {
         if (i <= data.guild.members.length - 1) {
           let joined = data?.guild.members[i]?.joined
           joined = new Date(joined).toLocaleString()
-          let newData = data.guild.members[i];
-          let expValue = Object.values(newData.expHistory)
+          const newData = data.guild.members[i];
+          const expValue = Object.values(newData.expHistory)
 
-          let total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
-          let xp = total
+          const total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
+          const xp = total
           try {
             getActivity(data.guild.members[i].uuid, data.guild.members[i].rank, xp)
           }
@@ -111,12 +111,12 @@ async function getGMemberFromUUID(uuid, message) {
   }
 }
 async function getActivity(uuid, rank, xp) {
-  let challenger = 12000
-  let expert = 20000
-  let master = 30000
+  const challenger = 12000
+  const expert = 20000
+  const master = 30000
 
   const { data } = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
-  let name = await getUsernameFromUUID(uuid)
+  const name = await getUsernameFromUUID(uuid)
   let newlvl = 0
   for (b = 0; b < Object.keys(data.profiles).length; b++) {
     if (newlvl < data.profiles[b]?.members[uuid]?.leveling?.experience) {
@@ -130,7 +130,7 @@ async function getActivity(uuid, rank, xp) {
     if (rank == "Master") return
     ini.push(`${name} Master`)
     return
-  };
+  }
   if (newlvl >= expert) {
     if (rank == "Expert") return
     ini.push(`${name} Expert`)
@@ -163,15 +163,15 @@ class AutoclaimCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = message.content.trim().split(/\s+/);
+    const args = message.content.trim().split(/\s+/);
 
     getGMemberFromUsername("shana_splatoon", message).then(a => {
-      let cat = 0
-      let cat2 = 0
-      let cat3 = 0
-      let interval = 750; // how much time should the delay between two iterations be (in milliseconds)?
+      const cat = 0
+      const cat2 = 0
+      const cat3 = 0
+      const interval = 750; // how much time should the delay between two iterations be (in milliseconds)?
       for (let index = 0; index < ini.length; ++index) {
-        let el = ini[index]
+        const el = ini[index]
         setTimeout(() => {
           this.sendMinecraftMessage(`/g setrank ${el}`)
         }, index * interval);

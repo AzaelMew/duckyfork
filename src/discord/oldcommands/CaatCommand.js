@@ -53,8 +53,8 @@ class CaatCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
 
     getNeko().then(neko => {
       if(neko == "Please wait 5 seconds before running this command again"){

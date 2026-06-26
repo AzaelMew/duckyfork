@@ -29,9 +29,9 @@ class HelpCommand extends DiscordCommand {
 
   onCommand(message) {
 
-    let discordCommands = []
-    let minecraftCommands = []
-    let staffCommands = []
+    const discordCommands = []
+    const minecraftCommands = []
+    const staffCommands = []
     this.discord.messageHandler.oldcommand.oldcommands.forEach(command => {
       if(command.permission != "all"){
         staffCommands.push(`\`!${command.name}\`: ${command.description}\n`)
@@ -44,13 +44,13 @@ class HelpCommand extends DiscordCommand {
     this.discord.app.minecraft.chatHandler.command.commands.forEach(command => {
       minecraftCommands.push(`\`!${command.name}\`: ${command.description}\n`)
     })
-    let splitMC = splitArrayThreeWays(minecraftCommands)
-    let dcMid = discordCommands.length / 2
+    const splitMC = splitArrayThreeWays(minecraftCommands)
+    const dcMid = discordCommands.length / 2
     const dcFirstHalf = discordCommands.slice(0, dcMid);
     const dcSecondHalf = discordCommands.slice(dcMid);
 
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     if(!user){
       message.channel.send({
         embeds: [{

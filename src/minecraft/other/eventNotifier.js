@@ -3,15 +3,7 @@ const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const axios = require("axios");
-function makeid(length) {
-  var result = '';
-  var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  var charactersLength = characters.length;
-  for (var i = 0; i < length; i++) {
-    result += characters.charAt(Math.floor(Math.random() * charactersLength));
-  }
-  return result;
-}
+const { makeid } = require("../../contracts/util/makeid.js");
 if (config.minecraft.skyblockEventsNotifications.enabled) {
   const { notifiers, customTime } = config.minecraft.skyblockEventsNotifications;
 

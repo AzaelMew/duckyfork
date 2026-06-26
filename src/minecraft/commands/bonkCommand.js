@@ -9,7 +9,7 @@ async function getBonk() {
     return new Promise((resolve, reject) => {
         try {
             axios.get('https://waifu.it/api/v4/bonk', {headers: {
-                Authorization: "NTM3MzMxNzk3OTA2OTQ4MTA3.MTczMDAzOTQyMw--.68be21ac0",
+                Authorization: process.env.WAIFU_IT_TOKEN,
             }})
                 .then(response => {
                     const data = response.data;
@@ -53,7 +53,7 @@ class BonkCommand extends minecraftCommand {
   //      onFuckEmbedBroadcast({ username, message, url}) {
 
   onCommand(username, message) {
-    let target = message.split(" ").slice(1).join(" ");
+    const target = message.split(" ").slice(1).join(" ");
     getBonk().then(a => {
         this.send(`/gc ${username} bonked ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `bonked ${target}`,url:a })

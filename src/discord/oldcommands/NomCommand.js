@@ -55,7 +55,7 @@ class NomCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        let args = this.getArgs(message)
+        const args = this.getArgs(message)
 
         getNom().then(Nom => {
             if (Nom == "Please wait 5 seconds before running this command again") {

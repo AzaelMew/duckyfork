@@ -41,15 +41,15 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        let uuid = data.id
-        let user = username
+        const uuid = data.id
+        const user = username
         return data.id
     }
 }
 async function getStatsFromUUID(name, profile) {
-    let challenger = 12000
-    let expert = 20000
-    let master = 30000
+    const challenger = 12000
+    const expert = 20000
+    const master = 30000
 
     try {
         if (name == undefined) {
@@ -108,7 +108,7 @@ class ClaimCommand extends minecraftCommand {
         this.description = "Claims ranks"
     }
     async onCommand(username, message) {
-        let args = message.split(" ")
+        const args = message.split(" ")
         getStatsFromUsername(username, args[1]).then(rank => {
             if(rank == "leg") {
                 this.send(`/g setrank ${username} Legend`)

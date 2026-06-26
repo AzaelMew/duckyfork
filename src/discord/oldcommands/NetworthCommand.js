@@ -12,8 +12,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -61,29 +61,29 @@ async function getNetworthFromUsername(username) {
 async function getNetworthFromUUID(name) {
   try {
   const profiles = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${name}`);
-  let profile = profiles.data.profiles.find(p => p.selected);
+  const profile = profiles.data.profiles.find(p => p.selected);
   const museum = await axios.get(`https://api.hypixel.net/v2/skyblock/museum?key=${config.minecraft.API.hypixelAPIkey}&profile=${profile.profile_id}`)
-  let museumData = museum.data.members[name]
+  const museumData = museum.data.members[name]
   const profileData = await profile.members[name];
   const bankBalance = await profile.banking?.balance;
   
   const networth = await getNetworth(profileData, bankBalance, { v2Endpoint: true, museumData });
-  let total = networth.networth ?? 0
-  let purse = networth?.purse ?? 0
-  let bank = networth?.bank ?? 0
-  let bankP = networth?.personalBank ?? 0
+  const total = networth.networth ?? 0
+  const purse = networth?.purse ?? 0
+  const bank = networth?.bank ?? 0
+  const bankP = networth?.personalBank ?? 0
 
   let ret
-  let armor = networth?.types?.armor?.total ?? 0
-  let wardrobe = networth?.types?.wardrobe?.total ?? 0
-  let inventory = networth?.types?.inventory?.total ?? 0
-  let ec = networth?.types?.enderchest?.total ?? 0
-  let storage = networth?.types?.storage?.total ?? 0
-  let pets = networth?.types?.pets?.total ?? 0
-  let acc = networth?.types?.accessories?.total ?? 0
-  let equ = networth?.types?.equipment?.total ?? 0
-  let museuma = networth?.types?.museum?.total ?? 0
-  let sacks = networth?.types?.sacks?.total ?? 0
+  const armor = networth?.types?.armor?.total ?? 0
+  const wardrobe = networth?.types?.wardrobe?.total ?? 0
+  const inventory = networth?.types?.inventory?.total ?? 0
+  const ec = networth?.types?.enderchest?.total ?? 0
+  const storage = networth?.types?.storage?.total ?? 0
+  const pets = networth?.types?.pets?.total ?? 0
+  const acc = networth?.types?.accessories?.total ?? 0
+  const equ = networth?.types?.equipment?.total ?? 0
+  const museuma = networth?.types?.museum?.total ?? 0
+  const sacks = networth?.types?.sacks?.total ?? 0
 
   let storageec
 
@@ -143,8 +143,8 @@ class NetworthCommand extends DiscordCommand {
 
   onCommand(message) {
     
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
 
     getNetworthFromUsername(user).then(ret => {
       if (ret.includes("[ERROR]")) {

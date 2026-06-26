@@ -12,8 +12,8 @@ class SetrankCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     let rank = args.shift()
     if (rank.toLowerCase() == "rec"){
       rank = "Recruit"

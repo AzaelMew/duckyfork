@@ -21,8 +21,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -38,13 +38,13 @@ async function getKuudraFromUUID(name) {
     if (name == "f03695547707486ab2308518f04102f7") return
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
     let faction = data.data[0]?.crimson.factions.selected_faction
-    let mage = data.data[0]?.crimson.factions.mages_reputation
-    let barbarian = data.data[0]?.crimson.factions.barbarians_reputation
-    let basic = data.data[0]?.crimson.kuudra_completed_tiers.none
-    let hot = data.data[0]?.crimson.kuudra_completed_tiers.hot
-    let burning = data.data[0]?.crimson.kuudra_completed_tiers.burning
-    let fiery = data.data[0]?.crimson.kuudra_completed_tiers.fiery
-    let infernal = data.data[0]?.crimson.kuudra_completed_tiers.infernal
+    const mage = data.data[0]?.crimson.factions.mages_reputation
+    const barbarian = data.data[0]?.crimson.factions.barbarians_reputation
+    const basic = data.data[0]?.crimson.kuudra_completed_tiers.none
+    const hot = data.data[0]?.crimson.kuudra_completed_tiers.hot
+    const burning = data.data[0]?.crimson.kuudra_completed_tiers.burning
+    const fiery = data.data[0]?.crimson.kuudra_completed_tiers.fiery
+    const infernal = data.data[0]?.crimson.kuudra_completed_tiers.infernal
 
     if (faction == "mages"){
       faction = "Mage"
@@ -54,7 +54,7 @@ async function getKuudraFromUUID(name) {
       faction = "None"
     }
 
-    let stats = "**Current Faction**:\n➣ " + faction + "¨ **;Mage Reputation**:\n➣ " + mage.toFixed(0) + "¨ **;Barbarian Reputation**:\n➣ " + barbarian.toFixed(0) + "¨ **;Basic**:\n➣ " + basic.toFixed(0) + "¨ **;Hot**:\n➣ " + hot.toFixed(0) + "¨ **;Burning**:\n➣ " + burning.toFixed(0) + "¨ **;Fiery**:\n➣ " + fiery.toFixed(0) + "¨ **;Infernal**:\n➣ " + infernal.toFixed(0)
+    const stats = "**Current Faction**:\n➣ " + faction + "¨ **;Mage Reputation**:\n➣ " + mage.toFixed(0) + "¨ **;Barbarian Reputation**:\n➣ " + barbarian.toFixed(0) + "¨ **;Basic**:\n➣ " + basic.toFixed(0) + "¨ **;Hot**:\n➣ " + hot.toFixed(0) + "¨ **;Burning**:\n➣ " + burning.toFixed(0) + "¨ **;Fiery**:\n➣ " + fiery.toFixed(0) + "¨ **;Infernal**:\n➣ " + infernal.toFixed(0)
     return stats
 
   }
@@ -73,8 +73,8 @@ class KuudraCommand extends DiscordCommand {
 
   onCommand(message) {
   
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     getKuudraFromUsername(user).then(stats => {
       if(stats.includes("[ERROR]")){
         this.sendMinecraftMessage(`/gc ${stats}`)

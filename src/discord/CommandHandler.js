@@ -34,7 +34,7 @@ class CommandHandler {
 
     this.prefix = config.discord.commands.prefix
     this.oldcommands = new Collection()
-    let oldcommandFiles = fs.readdirSync('./src/discord/oldcommands').filter(file => file.endsWith('.js'))
+    const oldcommandFiles = fs.readdirSync('./src/discord/oldcommands').filter(file => file.endsWith('.js'))
     for (const file of oldcommandFiles) {
       const oldcommand = new (require(`./oldcommands/${file}`))(discord)
       this.oldcommands.set(oldcommand.name, oldcommand)
@@ -47,10 +47,10 @@ class CommandHandler {
       return false
     }
 
-    let args = message.content.slice(this.prefix.length).trim().split(/ +/)
-    let commandName = args.shift().toLowerCase()
+    const args = message.content.slice(this.prefix.length).trim().split(/ +/)
+    const commandName = args.shift().toLowerCase()
 
-    let command = this.oldcommands.get(commandName)
+    const command = this.oldcommands.get(commandName)
       || this.oldcommands.find(cmd => cmd.aliases && cmd.aliases.includes(commandName))
 
     if (!command) {

@@ -2,11 +2,11 @@ const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
 
 async function ask() {
-    let eightball = [
+    const eightball = [
         "heads",
         "tails"
     ];
-    let index = (Math.floor(Math.random() * Math.floor(eightball.length)));
+    const index = (Math.floor(Math.random() * Math.floor(eightball.length)));
     return eightball[index]
 
 

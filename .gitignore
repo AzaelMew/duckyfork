@@ -8,5 +8,6 @@ lastcalled.txt
 lastCalledTime.txt
 lastDogCalledTime.txt
 player.json
+src/blacklist.txt
 .pnpm-debug.log
 npm-debug.log*

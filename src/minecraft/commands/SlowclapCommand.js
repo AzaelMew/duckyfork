@@ -9,7 +9,7 @@ let lastRun
 async function getSlowClap() {
     return new Promise((resolve, reject) => {
         try {
-            let url = ['https://api.otakugifs.xyz/gif?reaction=slowclap','https://api.otakugifs.xyz/gif?reaction=clap']
+            const url = ['https://api.otakugifs.xyz/gif?reaction=slowclap','https://api.otakugifs.xyz/gif?reaction=clap']
              axios.get(url[Math.round(Math.random())])
                 .then(response => {
                     const data = response.data;

@@ -9,7 +9,7 @@ async function getStab() {
     return new Promise((resolve, reject) => {
         try {
             axios.get('https://waifu.it/api/v4/stab', {headers: {
-                Authorization: "NTM3MzMxNzk3OTA2OTQ4MTA3.MTczMDAzOTQyMw--.68be21ac0",
+                Authorization: process.env.WAIFU_IT_TOKEN,
             }})
                 .then(response => {
                     const data = response.data;
@@ -53,7 +53,7 @@ class StabCommand extends minecraftCommand {
   //      onFuckEmbedBroadcast({ username, message, url}) {
 
   onCommand(username, message) {
-    let target = message.split(" ").slice(1).join(" ");
+    const target = message.split(" ").slice(1).join(" ");
     getStab().then(a => {
         this.send(`/gc ${username} has stabbed ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has stabbed ${target}`,url:a })

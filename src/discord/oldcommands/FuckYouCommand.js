@@ -13,7 +13,7 @@ async function getfuckyou() {
         try {
             axios.get('https://waifu.it/api/v4/midfing', {
                 headers: {
-                    Authorization: "NTM3MzMxNzk3OTA2OTQ4MTA3.MTczMDAzOTQyMw--.68be21ac0",
+                    Authorization: process.env.WAIFU_IT_TOKEN,
                 }
             })
                 .then(response => {
@@ -60,9 +60,9 @@ class FuckYouCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        let args = this.getArgs(message)
-        let user = args.shift()
-        let target = message.content.split(" ").slice(1).join(" ");
+        const args = this.getArgs(message)
+        const user = args.shift()
+        const target = message.content.split(" ").slice(1).join(" ");
         let mcuser = target
         if (!user) return
         if (message?.mentions?.users?.first()) {

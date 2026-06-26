@@ -7,7 +7,7 @@ const fs = require('fs');
 
 async function getUsernameFromUUID(uuid) {
   const { data } = await axios.get('https://sessionserver.mojang.com/session/minecraft/profile/' + uuid)
-  let username = data.name
+  const username = data.name
   return username
 }
 async function getUUIDFromUsername(username) {
@@ -17,13 +17,13 @@ async function getUUIDFromUsername(username) {
     else {
         try {
             const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-            let uuid = data.id
-            let user = username
+            const uuid = data.id
+            const user = username
             return uuid
         } catch {
             const { data } = await axios.get('https://api.ashcon.app/mojang/v2/user/' + username)
-            let uuid = data.uuid.replace("-","");
-            let user = username
+            const uuid = data.uuid.replace("-","");
+            const user = username
             return uuid
         }
 
@@ -40,10 +40,10 @@ class BlacklistCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
+    const args = this.getArgs(message)
     getUUIDFromUsername(args[1]).then(async uuid => {
       let blacklist = fs.readFileSync('./src/blacklist.txt', 'utf-8');
-      let blacklistedIDs = blacklist.trim().split('\n');
+      const blacklistedIDs = blacklist.trim().split('\n');
       if (args[0] == "add") {
         if (!blacklist.includes(uuid)) {
           this.sendMinecraftMessage(`/oc ${args[1]} ${uuid} added to blacklist.`)
@@ -146,8 +146,8 @@ class BlacklistCommand extends DiscordCommand {
         }
       }
       else if (args[0] == "list") {
-        let blacka = blacklist.split("\n")
-        let lists = []
+        const blacka = blacklist.split("\n")
+        const lists = []
         for (let i = 0; i < blacka.length + 1; i++) {
           if (i == blacka.length) {
             message.channel.send({

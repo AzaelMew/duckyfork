@@ -55,9 +55,9 @@ class PokeCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        let args = this.getArgs(message)
-        let user = args.shift()
-        let target = message.content.split(" ").slice(1).join(" ");
+        const args = this.getArgs(message)
+        const user = args.shift()
+        const target = message.content.split(" ").slice(1).join(" ");
         let mcuser = target
         if(!user) return
         if(message?.mentions?.users?.first()){

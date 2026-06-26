@@ -20,7 +20,7 @@ const { setInterval } = require('timers/promises');
 const Canvas = require('canvas');
 const imgur = require('imgur-anonymous-uploader');
 const { url } = require('inspector');
-const uploader = new imgur("318214bc4f4717f");
+const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 
 let retsu = ""
 let mes = "";
@@ -99,11 +99,11 @@ async function renderLore(lore) {
   return canvas.toBuffer();
 }
 async function getLoreFromID(id) {
-  let lore = await axios.post('https://baltraz.is-a.dev/getItem', {
+  const lore = await axios.post('https://baltraz.is-a.dev/getItem', {
     itemUUID: id
   })
     .then(response => {
-      let lore = `${response.data.name}\n${response.data.lore.join('\n')}`
+      const lore = `${response.data.name}\n${response.data.lore.join('\n')}`
       return lore
     })
     .catch(error => {
@@ -112,7 +112,7 @@ async function getLoreFromID(id) {
   return lore
 }
 async function getItemLore(id) {
-  let lore = await getLoreFromID(id)
+  const lore = await getLoreFromID(id)
   const renderedItem = await renderLore(lore)
   const uploadResponse = await uploader.uploadBuffer(renderedItem);
   if (!uploadResponse.url) return "Failed to upload image.";
@@ -122,8 +122,8 @@ function charInc(str, int) {
   const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let incrementedStr = '';
   for (let i = 0; i < str.length; i++) {
-    let char = str[i];
-    let index = charSet.indexOf(char);
+    const char = str[i];
+    const index = charSet.indexOf(char);
 
     if (index == -1) {
       incrementedStr += char;
@@ -135,7 +135,7 @@ function charInc(str, int) {
       while (offset < 0) {
         offset += charSet.length
       }
-      let nextChar = charSet[offset];
+      const nextChar = charSet[offset];
       incrementedStr += nextChar;
     }
   }
@@ -145,13 +145,13 @@ function decode(string) {
   if (!string.startsWith('l$')) {
     throw new Error('String does not appear to be in STuF');
   }
-  let prefix = string[2];
-  let suffix = string[3];
-  let dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-  let urlBody = string.slice(string.indexOf('|') + 1);
+  const prefix = string[2];
+  const suffix = string[3];
+  const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
+  const urlBody = string.slice(string.indexOf('|') + 1);
 
-  let first9 = urlBody.slice(0, 9 - dotIndices.length);
-  let then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
+  const first9 = urlBody.slice(0, 9 - dotIndices.length);
+  const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
 
   let url = first9 + then;
   url = charInc(url, -1)
@@ -207,7 +207,7 @@ function Encode(url) {
     encoded += '0';
   }
 
-  let dotIndices = [];
+  const dotIndices = [];
   for (let i = 0; (i < url.length) && (i <= 8); i++) {
     if (url[i] === '.') {
       dotIndices.push(i);
@@ -216,9 +216,9 @@ function Encode(url) {
   }
 
   let first9 = url.substring(0, 9)
-  let then = url.substring(9).replace(/\./g, '^');
+  const then = url.substring(9).replace(/\./g, '^');
   first9 = first9.replace(/\./g, '');
-  let shifted = charInc(first9 + then, 1)
+  const shifted = charInc(first9 + then, 1)
 
   encoded += dotIndices.map(index => index.toString()).join('') + '|';
   encoded += shifted
@@ -226,15 +226,7 @@ function Encode(url) {
 
   return encoded;
 }
-function makeid(length) {
-  var result           = '';
-  var characters       = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  var charactersLength = characters.length;
-  for ( var i = 0; i < length; i++ ) {
-    result += characters.charAt(Math.floor(Math.random() * charactersLength));
-  }
- return result;
-}
+const { makeid } = require("../../contracts/util/makeid.js");
 
 class StateHandler extends eventHandler {
   constructor(minecraft, command, discord) {
@@ -308,10 +300,10 @@ class StateHandler extends eventHandler {
       if (config.minecraft.guildRequirements.enabled) {
         const output = await Promise.all([getLatestProfile(uuid)]);
         let newlvl = 0
-        let blacklist = fs.readFileSync('./src/blacklist.txt', "utf-8")
+        const blacklist = fs.readFileSync('./src/blacklist.txt', "utf-8")
         if (!blacklist.includes(uuid)) {
           for (let b = 0; b < Object.keys(output[0].profiles).length; b++) {
-            let profile = output[0].profiles[b]
+            const profile = output[0].profiles[b]
             if (newlvl < profile.members[uuid].leveling?.experience) {
               newlvl = profile.members[uuid].leveling?.experience
             }
@@ -830,7 +822,7 @@ class StateHandler extends eventHandler {
         let message2 = message.split(' ')
         for (let i = 0; i < message2.length; i++) {
           if (message2[i].startsWith('l$')) {
-            let temp = message2[i]
+            const temp = message2[i]
             let link = decode(message2[i])
             message2 = message.replace(temp, link)
             if (link.endsWith(".jpg") || link.endsWith(".png") || link.endsWith(".jpeg") || link.endsWith(".webp") || link.endsWith(".gif")) {
@@ -859,10 +851,10 @@ class StateHandler extends eventHandler {
       if (this.isSoopyMessage(message)) {
         const regex = /\<ItemSharing:(\d+)\>/g;
         if (regex.test(message)) {
-          let itemNumber = message.match(regex);
-          let newmessage = message.replace(itemNumber, "")
-          let overflow = message
-          let newitemNumber = itemNumber.toString().replace("<ItemSharing:", "").replace(">", "")
+          const itemNumber = message.match(regex);
+          const newmessage = message.replace(itemNumber, "")
+          const overflow = message
+          const newitemNumber = itemNumber.toString().replace("<ItemSharing:", "").replace(">", "")
           getItemLore(newitemNumber).then(responseurl => {
             this.minecraft.broadcastTextEmbed({
               username: username,
@@ -1095,7 +1087,7 @@ class StateHandler extends eventHandler {
     return message.includes("has muted the guild chat for") && !message.includes(":");
   }
   isLogMessage(message) {
-    let regex = /^[A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2} [A-Z]{3}:/gm;    
+    const regex = /^[A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2} [A-Z]{3}:/gm;    
     if (regex.test(message)) {
       retsu += message +"\n"
     }

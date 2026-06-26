@@ -20,8 +20,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -37,19 +37,19 @@ async function getDungeonFromUUID(name) {
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c');
     let lvl = data.data[0].dungeons?.catacombs?.skill?.levelWithProgress
     if(lvl == 50){
-      let total = data.data[0].dungeons?.catacombs?.skill?.totalXp;
-      let newNum = total - 569809640
-      let overflow = newNum/200000000
+      const total = data.data[0].dungeons?.catacombs?.skill?.totalXp;
+      const newNum = total - 569809640
+      const overflow = newNum/200000000
       lvl = lvl + overflow
     }
-    let h = data.data[0].dungeons?.classes?.healer?.levelWithProgress
-    let m = data.data[0].dungeons?.classes?.mage?.levelWithProgress
-    let b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress
-    let a = data.data[0].dungeons?.classes?.archer?.levelWithProgress
-    let t = data.data[0].dungeons?.classes?.tank?.levelWithProgress
-    let av = ((h + m + b + a + t) / 5)
-    let secrets = data.data[0].talismans.secrets
-    let stats = "˚**Cata**:\n➣ " + lvl.toFixed(2) + "˚ **;Average**:\n➣ " + av.toFixed(2) + "˚ **;Archer**:\n➣ " + a.toFixed(2) + "˚ **;Berserk**:\n➣ " + b.toFixed(2) + "˚ **;Healer**:\n➣ " + h.toFixed(2) + "˚ **;Mage**:\n➣ " + m.toFixed(2) + "˚ **;Tank**:\n➣ " + t.toFixed(2) +"˚ **;Secrets**:\n➣ " + secrets
+    const h = data.data[0].dungeons?.classes?.healer?.levelWithProgress
+    const m = data.data[0].dungeons?.classes?.mage?.levelWithProgress
+    const b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress
+    const a = data.data[0].dungeons?.classes?.archer?.levelWithProgress
+    const t = data.data[0].dungeons?.classes?.tank?.levelWithProgress
+    const av = ((h + m + b + a + t) / 5)
+    const secrets = data.data[0].talismans.secrets
+    const stats = "˚**Cata**:\n➣ " + lvl.toFixed(2) + "˚ **;Average**:\n➣ " + av.toFixed(2) + "˚ **;Archer**:\n➣ " + a.toFixed(2) + "˚ **;Berserk**:\n➣ " + b.toFixed(2) + "˚ **;Healer**:\n➣ " + h.toFixed(2) + "˚ **;Mage**:\n➣ " + m.toFixed(2) + "˚ **;Tank**:\n➣ " + t.toFixed(2) +"˚ **;Secrets**:\n➣ " + secrets
     return stats
 
   }
@@ -68,8 +68,8 @@ class CatacombsCommand extends DiscordCommand {
 
   onCommand(message) {
   
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     getDungeonFromUsername(user).then(stats => {
       if(stats.includes("[ERROR]")){
         this.sendMinecraftMessage(`/gc ${stats}`)

@@ -10,8 +10,8 @@ async function compareGuilds(){
   try {
     const sky = await axios.get(`https://api.hypixel.net/v2/guild?key=${config.minecraft.API.hypixelAPIkey}&id=5efdacc58ea8c97b066144a7`);
     const aria = await axios.get(`https://api.hypixel.net/v2/guild?key=${config.minecraft.API.hypixelAPIkey}&id=6627e4128ea8c9d0525e27fa`);
-    let skyMembers = sky.data.guild.members.length;
-    let ariaMembers = aria.data.guild.members.length;
+    const skyMembers = sky.data.guild.members.length;
+    const ariaMembers = aria.data.guild.members.length;
     skyMembers <= ariaMembers
     if (skyMembers <= ariaMembers){
       return "Tsky"
@@ -34,7 +34,7 @@ class InviteCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = message.content.trim().split(/\s+/);
+    const args = message.content.trim().split(/\s+/);
 
     if (args.length < 2 || args[1].toLowerCase() == 'aria') {
       return;

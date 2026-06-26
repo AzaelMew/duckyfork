@@ -13,8 +13,8 @@ class UnMuteCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
 
     this.sendMinecraftMessage(`/g unmute ${user}`)
   }

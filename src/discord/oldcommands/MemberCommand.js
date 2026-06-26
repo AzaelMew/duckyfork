@@ -8,8 +8,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -21,16 +21,16 @@ async function getGMemberFromUUID(uuid) {
     const { data } = await axios.get(`https://api.hypixel.net/v2/guild?key=${config.minecraft.API.hypixelAPIkey}&player=` + uuid)
     try {
       if (data.guild.name_lower != "bakacord") {
-        let ret = "This player is not in our guild."
+        const ret = "This player is not in our guild."
         return ret
       }
     }
     catch {
-      let ret = "Please confirm the name of the player you're trying to look up."
+      const ret = "Please confirm the name of the player you're trying to look up."
       return ret
     }
     if (data.guild.name_lower != "bakacord") {
-      let ret = "This player is not in our guild."
+      const ret = "This player is not in our guild."
       return ret
     }
     else {
@@ -39,12 +39,12 @@ async function getGMemberFromUUID(uuid) {
       let name
       for (i = 0; i < data.guild.members.length; i++) {
         if (data.guild.members[i].uuid == targetUUID) {
-          let rank = data.guild.members[i].rank
+          const rank = data.guild.members[i].rank
           let joined = data.guild.members[i].joined
           joined = new Date(joined).toLocaleString()
-          let newData = data.guild.members[i];
-          let expTime = Object.keys(newData.expHistory)
-          let expValue = Object.values(newData.expHistory)
+          const newData = data.guild.members[i];
+          const expTime = Object.keys(newData.expHistory)
+          const expValue = Object.values(newData.expHistory)
           let date
           let expTime0 = expTime[0].toString()
           date = new Date(expTime0)
@@ -74,15 +74,15 @@ async function getGMemberFromUUID(uuid) {
           date = new Date(expTime6)
           expTime6 = Math.floor(date.getTime() / 1000)
           expTime6 = `6 days ago`
-          let expValue0 = expValue[0].toString()
-          let expValue1 = expValue[1].toString()
-          let expValue2 = expValue[2].toString()
-          let expValue3 = expValue[3].toString()
-          let expValue4 = expValue[4].toString()
-          let expValue5 = expValue[5].toString()
-          let expValue6 = expValue[6].toString()
+          const expValue0 = expValue[0].toString()
+          const expValue1 = expValue[1].toString()
+          const expValue2 = expValue[2].toString()
+          const expValue3 = expValue[3].toString()
+          const expValue4 = expValue[4].toString()
+          const expValue5 = expValue[5].toString()
+          const expValue6 = expValue[6].toString()
 
-          let total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
+          const total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
 
           ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
           return ret
@@ -109,8 +109,8 @@ class MemberCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     getGMemberFromUsername(user).then(ret => {
       if(ret.includes("[ERROR]")){
         message.channel.send({

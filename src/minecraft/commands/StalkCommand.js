@@ -9,7 +9,7 @@ async function getUUIDFromUsername(username){
   }
   else{
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
+    const uuid = data.id
     return data.id
 }}
 
@@ -182,8 +182,8 @@ class StalkCommand extends minecraftCommand {
   
     onCommand(username, message){
         
-        let args = message.split(" ")
-        let newusername = args[1]
+        const args = message.split(" ")
+        const newusername = args[1]
         getLocationFromUsername(newusername).then(location=>{
         this.send(`/gc ${newusername}'s location: ${location}`)
         })

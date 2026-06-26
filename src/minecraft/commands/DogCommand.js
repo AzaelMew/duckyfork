@@ -58,8 +58,8 @@ function charInc(str, int) {
   const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   let incrementedStr = '';
   for (let i = 0; i < str.length; i++) {
-    let char = str[i];
-    let index = charSet.indexOf(char);
+    const char = str[i];
+    const index = charSet.indexOf(char);
 
     if (index == -1) {
       incrementedStr += char;
@@ -71,7 +71,7 @@ function charInc(str, int) {
       while(offset < 0){
         offset += charSet.length
       }
-      let nextChar = charSet[offset];
+      const nextChar = charSet[offset];
       incrementedStr += nextChar;
     }
   }
@@ -81,13 +81,13 @@ function decode(string) {
   if (!string.startsWith('l$')) {
     throw new Error('String does not appear to be in STuF');
   }
-  let prefix = string[2];
-  let suffix = string[3];
-  let dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-  let urlBody = string.slice(string.indexOf('|') + 1);
+  const prefix = string[2];
+  const suffix = string[3];
+  const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
+  const urlBody = string.slice(string.indexOf('|') + 1);
 
-  let first9 = urlBody.slice(0, 9 - dotIndices.length);
-  let then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
+  const first9 = urlBody.slice(0, 9 - dotIndices.length);
+  const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
 
   let url = first9 + then;
   url = charInc(url, -1)
@@ -143,7 +143,7 @@ function Encode(url) {
     encoded += '0';
   }
 
-  let dotIndices = [];
+  const dotIndices = [];
   for (let i = 0; (i < url.length) && (i <= 8); i++) {
     if (url[i] === '.') {
       dotIndices.push(i);
@@ -152,9 +152,9 @@ function Encode(url) {
   }
 
   let first9 = url.substring(0, 9)
-  let then = url.substring(9).replace(/\./g, '^');
+  const then = url.substring(9).replace(/\./g, '^');
   first9 = first9.replace(/\./g, '');
-  let shifted = charInc(first9 + then, 1)
+  const shifted = charInc(first9 + then, 1)
 
   encoded += dotIndices.map(index => index.toString()).join('') + '|';
   encoded += shifted
@@ -173,7 +173,7 @@ class DogCommand extends minecraftCommand {
 
     async onCommand(username, message) {
         
-        let dog = await getDogPic();
+        const dog = await getDogPic();
         this.send(`/gc ${Encode(dog)}`)
         this.minecraft.broadcastNewImage({ username: username, image: `${dog}`, icon: 'https://www.mc-heads.net/avatar/' + username })
     }

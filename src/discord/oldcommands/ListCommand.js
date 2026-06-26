@@ -98,7 +98,7 @@ class GuildList extends DiscordCommand {
   }
 
   async onCommand(cat) {
-    let skyData = await executeCommand(bot)
+    const skyData = await executeCommand(bot)
     const description = `**Total Members** ${skyData.totalMembers}\n**Online Members:** ${skyData.onlineMembers}\n${sortOnline(skyData.online).join("\n")}`;
     const embed = new Embed("#2ECC71", "Guild List", description);
 

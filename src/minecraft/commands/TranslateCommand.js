@@ -4,20 +4,20 @@ const axios = require("axios");
 
 async function translate(a,b,text){
     if(a.length != 2){
-        let translated = "Invalid Format, use ISO language codes"
+        const translated = "Invalid Format, use ISO language codes"
         return translated
     }
     if(b.length != 2){
-        let translated = "Invalid Format, use ISO language codes"
+        const translated = "Invalid Format, use ISO language codes"
         return translated
     }
     try{
         const { data } = await axios.get(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${a}&tl=${b}&dt=t&q=${text}`)
-        let translated = data[0][0][0]
+        const translated = data[0][0][0]
         return translated
     }
     catch{
-        let translated = "Error"
+        const translated = "Error"
         return translated
     }    
     
@@ -33,7 +33,7 @@ class TranslateCommand extends minecraftCommand {
   }
 
   async onCommand(username, message) {
-    let args = message.split(" ")
+    const args = message.split(" ")
     message = message.replace(args[0], "")
     message = message.replace(args[1], "")
     message = message.replace(args[2], "")

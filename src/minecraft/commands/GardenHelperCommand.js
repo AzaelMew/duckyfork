@@ -11,7 +11,7 @@ class GHCommand extends minecraftCommand {
     }
 
     onCommand(username, message) {
-        let args = message.toLowerCase().split(" ")
+        const args = message.toLowerCase().split(" ")
         if (args[1] == "cocoa") {
             this.send(`/gc 150 speed w/o Sprint | 55° Angle Pitch`)
         }

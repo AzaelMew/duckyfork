@@ -19,8 +19,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -36,20 +36,20 @@ async function getDungeonFromUUID(name) {
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
     let lvl = data.data[0].dungeons?.catacombs?.skill?.levelWithProgress || 0
     if (lvl == 50) {
-      let total = data.data[0].dungeons?.catacombs?.skill?.totalXp;
-      let newNum = total - 569809640
-      let overflow = newNum / 200000000
+      const total = data.data[0].dungeons?.catacombs?.skill?.totalXp;
+      const newNum = total - 569809640
+      const overflow = newNum / 200000000
       lvl = lvl + overflow
     }
-    let h = data.data[0].dungeons?.classes?.healer?.levelWithProgress || 0
-    let m = data.data[0].dungeons?.classes?.mage?.levelWithProgress || 0
-    let b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress || 0
-    let a = data.data[0].dungeons?.classes?.archer?.levelWithProgress || 0
-    let t = data.data[0].dungeons?.classes?.tank?.levelWithProgress || 0
-    let av = ((h + m + b + a + t) / 5)
-    let secrets = data.data[0].talismans.secrets
+    const h = data.data[0].dungeons?.classes?.healer?.levelWithProgress || 0
+    const m = data.data[0].dungeons?.classes?.mage?.levelWithProgress || 0
+    const b = data.data[0].dungeons?.classes?.berserk?.levelWithProgress || 0
+    const a = data.data[0].dungeons?.classes?.archer?.levelWithProgress || 0
+    const t = data.data[0].dungeons?.classes?.tank?.levelWithProgress || 0
+    const av = ((h + m + b + a + t) / 5)
+    const secrets = data.data[0].talismans.secrets
 
-    let stats = "˚**Cata**:\n➣ " + lvl.toFixed(2) + "˚ **;Average**:\n➣ " + av.toFixed(2) + "˚ **;Archer**:\n➣ " + a.toFixed(2) + "˚ **;Berserk**:\n➣ " + b.toFixed(2) + "˚ **;Healer**:\n➣ " + h.toFixed(2) + "˚ **;Mage**:\n➣ " + m.toFixed(2) + "˚ **;Tank**:\n➣ " + t.toFixed(2)+"˚ **;Secrets**:\n➣ " + secrets
+    const stats = "˚**Cata**:\n➣ " + lvl.toFixed(2) + "˚ **;Average**:\n➣ " + av.toFixed(2) + "˚ **;Archer**:\n➣ " + a.toFixed(2) + "˚ **;Berserk**:\n➣ " + b.toFixed(2) + "˚ **;Healer**:\n➣ " + h.toFixed(2) + "˚ **;Mage**:\n➣ " + m.toFixed(2) + "˚ **;Tank**:\n➣ " + t.toFixed(2)+"˚ **;Secrets**:\n➣ " + secrets
   return stats;
 
   }
@@ -68,7 +68,7 @@ class CatacombsCommand extends minecraftCommand {
   async onCommand(username, message) {
     
 
-    let args = message.split(" ")
+    const args = message.split(" ")
     if (message.endsWith("!cata")) {
       getDungeonFromUsername(username).then(stats => {
         if (stats.includes("[ERROR]")) {

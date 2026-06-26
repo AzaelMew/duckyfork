@@ -20,8 +20,8 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    let uuid = data.id
-    let user = username
+    const uuid = data.id
+    const user = username
     return data.id
   }
 }
@@ -35,20 +35,20 @@ async function getSlayerFromUUID(name){
       }
 	if (name == "f03695547707486ab2308518f04102f7") return
       const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/'+name+'?key=77ac89bad625453facaa36457eb3cf5c')
-    let wslayerEXP = data.data[0]?.slayer?.wolf.xp
-    let zslayerEXP = data.data[0]?.slayer?.zombie.xp
-    let sslayerEXP = data.data[0]?.slayer?.spider.xp
-    let eslayerEXP = data.data[0]?.slayer?.enderman.xp
-    let bslayerEXP = data.data[0]?.slayer?.blaze.xp
-    let vslayerEXP = data.data[0]?.slayer?.vampire.xp
-    let slayerEXP = numberWithCommas(wslayerEXP+zslayerEXP+sslayerEXP+eslayerEXP+bslayerEXP+vslayerEXP)
-    let wslayerLVL = data.data[0]?.slayer?.wolf.level
-    let zslayerLVL = data.data[0]?.slayer?.zombie.level
-    let sslayerLVL = data.data[0]?.slayer?.spider.level
-    let eslayerLVL = data.data[0]?.slayer?.enderman.level
-    let bslayerLVL = data.data[0]?.slayer?.blaze.level
-    let vslayerLVL = data.data[0]?.slayer?.vampire.level
-    let stats = `˚**Total Slayer EXP**:\n➣  ${slayerEXP}; **Zombie level**:\n➣  ${zslayerLVL} - ${numberWithCommas(zslayerEXP)}xp; **Spider level**:\n➣  ${sslayerLVL} - ${numberWithCommas(sslayerEXP)}xp; **Wolf level**:\n➣  ${wslayerLVL} - ${numberWithCommas(wslayerEXP)}xp; **Enderman level**:\n➣  ${eslayerLVL} - ${numberWithCommas(eslayerEXP)}xp; **Blaze level**:\n➣  ${bslayerLVL} - ${numberWithCommas(bslayerEXP)}xp; **Vampire level**:\n➣  ${vslayerLVL} - ${numberWithCommas(vslayerEXP)}xp`
+    const wslayerEXP = data.data[0]?.slayer?.wolf.xp
+    const zslayerEXP = data.data[0]?.slayer?.zombie.xp
+    const sslayerEXP = data.data[0]?.slayer?.spider.xp
+    const eslayerEXP = data.data[0]?.slayer?.enderman.xp
+    const bslayerEXP = data.data[0]?.slayer?.blaze.xp
+    const vslayerEXP = data.data[0]?.slayer?.vampire.xp
+    const slayerEXP = numberWithCommas(wslayerEXP+zslayerEXP+sslayerEXP+eslayerEXP+bslayerEXP+vslayerEXP)
+    const wslayerLVL = data.data[0]?.slayer?.wolf.level
+    const zslayerLVL = data.data[0]?.slayer?.zombie.level
+    const sslayerLVL = data.data[0]?.slayer?.spider.level
+    const eslayerLVL = data.data[0]?.slayer?.enderman.level
+    const bslayerLVL = data.data[0]?.slayer?.blaze.level
+    const vslayerLVL = data.data[0]?.slayer?.vampire.level
+    const stats = `˚**Total Slayer EXP**:\n➣  ${slayerEXP}; **Zombie level**:\n➣  ${zslayerLVL} - ${numberWithCommas(zslayerEXP)}xp; **Spider level**:\n➣  ${sslayerLVL} - ${numberWithCommas(sslayerEXP)}xp; **Wolf level**:\n➣  ${wslayerLVL} - ${numberWithCommas(wslayerEXP)}xp; **Enderman level**:\n➣  ${eslayerLVL} - ${numberWithCommas(eslayerEXP)}xp; **Blaze level**:\n➣  ${bslayerLVL} - ${numberWithCommas(bslayerEXP)}xp; **Vampire level**:\n➣  ${vslayerLVL} - ${numberWithCommas(vslayerEXP)}xp`
     return stats
 }
 catch (error) {
@@ -67,8 +67,8 @@ class SlayerCommand extends DiscordCommand {
   
   onCommand(message) {
     
-    let args = this.getArgs(message)
-    let user = args.shift()
+    const args = this.getArgs(message)
+    const user = args.shift()
     getSlayerFromUser(user).then(stats => {
       if (stats.includes("[ERROR]")) {
         this.sendMinecraftMessage(`/gc ${stats}`)

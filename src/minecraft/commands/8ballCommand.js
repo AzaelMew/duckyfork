@@ -2,7 +2,7 @@ const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
 
 async function ask() {
-    let eightball = [
+    const eightball = [
         'It is certain.',
         'It is decidedly so.',
         'Without a doubt.',
@@ -25,7 +25,7 @@ async function ask() {
         'No',
         'Yes',
     ];
-    let index = (Math.floor(Math.random() * Math.floor(eightball.length)));
+    const index = (Math.floor(Math.random() * Math.floor(eightball.length)));
     return eightball[index]
 
 

@@ -24,16 +24,16 @@ async function capitalizeFirstLetter(string) {
 async function getJacobs() {
     const { data } = await axios.get("https://dawjaw.net/jacobs")
     for (jEvent of data) {
-        let currentTime = Date.now();
-        let eventTime = jEvent['time'] * 1000;
+        const currentTime = Date.now();
+        const eventTime = jEvent['time'] * 1000;
         if (currentTime < eventTime) {
-            let delta = eventTime - currentTime;
-            let timeUntilJacobEvent = convertSecondsToMinutesAndSeconds(delta);
-            let eventString = [];
+            const delta = eventTime - currentTime;
+            const timeUntilJacobEvent = convertSecondsToMinutesAndSeconds(delta);
+            const eventString = [];
             jEvent['crops'].forEach((crop) => {
                 eventString.push(crop);
             });
-            let contest = `The next contest starts in: ${timeUntilJacobEvent}\n\nCrops: \n- ${eventString.toString().replaceAll(",", ", ")}`
+            const contest = `The next contest starts in: ${timeUntilJacobEvent}\n\nCrops: \n- ${eventString.toString().replaceAll(",", ", ")}`
             return contest
         }
     }
@@ -41,17 +41,17 @@ async function getJacobs() {
 async function getJacobsSpecific(crop) {
     const { data } = await axios.get("https://dawjaw.net/jacobs")
     for (jEvent of data) {
-        let currentTime = Date.now();
-        let eventTime = jEvent['time'] * 1000;
+        const currentTime = Date.now();
+        const eventTime = jEvent['time'] * 1000;
         if (currentTime < eventTime && jEvent['crops'].includes(crop)) {
-            let delta = eventTime - currentTime;
-            let timeUntilJacobEvent = convertSecondsToHoursMinutesAndSeconds(delta);
+            const delta = eventTime - currentTime;
+            const timeUntilJacobEvent = convertSecondsToHoursMinutesAndSeconds(delta);
             let eventString = [];
             jEvent['crops'].forEach((crop) => {
                 eventString.push(crop);
             });
             eventString = eventString.filter(element => element !== crop)
-            let contest = `**The next ${crop} contest is in:**\n ${timeUntilJacobEvent} \n\n**and also has:**\n- ${eventString.toString().replaceAll(",", " and ")}`
+            const contest = `**The next ${crop} contest is in:**\n ${timeUntilJacobEvent} \n\n**and also has:**\n- ${eventString.toString().replaceAll(",", " and ")}`
             return contest
         }
     }
@@ -66,7 +66,7 @@ class JacobCommand extends minecraftCommand {
     }
 
     async onCommand(username, message) {
-        let args = message.split(" ")
+        const args = message.split(" ")
         if (args[1] != undefined) {
             let crop = args[1]
             if (crop.toLowerCase() == "cocoa") {

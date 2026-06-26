@@ -10,16 +10,16 @@ function timeSince(t1, t2) {
     let yearsDiff = daysDiff / 365.25;
 
     if (secondsDiff > 60 * Math.floor(minutesDiff))
-        secondsDiff -= 60 * Math.floor(minutesDiff);
+        {secondsDiff -= 60 * Math.floor(minutesDiff);}
 
     if (minutesDiff > 60 * Math.floor(hoursDiff))
-        minutesDiff -= 60 * Math.floor(hoursDiff);
+        {minutesDiff -= 60 * Math.floor(hoursDiff);}
 
     if (hoursDiff > 24 * Math.floor(daysDiff))
-        hoursDiff -= 24 * Math.floor(daysDiff);
+        {hoursDiff -= 24 * Math.floor(daysDiff);}
 
     if (daysDiff > 365.25 * Math.floor(yearsDiff))
-        daysDiff -= 365.25 * Math.floor(yearsDiff);
+        {daysDiff -= 365.25 * Math.floor(yearsDiff);}
 
 
     Math.floor(secondsDiff) === 0
@@ -46,7 +46,7 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        let uuid = data.id
+        const uuid = data.id
         return data.id
     }
 }
@@ -61,7 +61,7 @@ async function getSeenFromUUID(uuid) {
         }
 	if (uuid == "f03695547707486ab2308518f04102f7") return
         const { data } = await axios.get(`https://api.hypixel.net/v2/player?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
-        let lastLogout = data.player.lastLogout;
+        const lastLogout = data.player.lastLogout;
         if (data.player.lastLogout == null) {
             return "Api is Disabled"
         }
@@ -95,8 +95,8 @@ class SeenCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        let args = this.getArgs(message)
-        let user = args.shift()
+        const args = this.getArgs(message)
+        const user = args.shift()
         getSeenFromUsername(user).then(stats => {
             message.channel.send({
                 embeds: [{
