@@ -2,7 +2,6 @@ const DiscordCommand = require('../../contracts/DiscordCommand')
 
 const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 async function getUUIDFromUsername(username) {
     if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
@@ -10,7 +9,6 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        const uuid = data.id
         return data.id
     }
 }

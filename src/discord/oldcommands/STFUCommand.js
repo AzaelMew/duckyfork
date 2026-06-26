@@ -14,7 +14,6 @@ class STFUCommand extends DiscordCommand {
 
   onCommand(message) {
     const args = this.getArgs(message);
-    const user = args.shift();
 
     const filePath = path.resolve(__dirname, '../../assets/hands.png'); // Adjust the path as necessary
 

@@ -2,7 +2,6 @@ const { decodeData, formatUsername } = require("../../contracts/helperFunctions.
 const { getLatestProfile } = require("../../../API/functions/getLatestProfile.js");
 const { uploadImage } = require("../../contracts/API/imgurAPI.js");
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const { renderLore } = require("../../contracts/renderItem.js");
 function charInc(str, int) {
   const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -26,46 +25,6 @@ function charInc(str, int) {
     }
   }
   return incrementedStr;
-}
-function decode(string) {
-  if (!string.startsWith('l$')) {
-    throw new Error('String does not appear to be in STuF');
-  }
-  const prefix = string[2];
-  const suffix = string[3];
-  const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-  const urlBody = string.slice(string.indexOf('|') + 1);
-
-  const first9 = urlBody.slice(0, 9 - dotIndices.length);
-  const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
-
-  let url = first9 + then;
-  url = charInc(url, -1)
-
-  // Restore the dots in the first part of the URL
-  dotIndices.forEach((index) => {
-    url = url.slice(0, index) + '.' + url.slice(index);
-  });
-
-  // Add the prefix back
-  if (prefix === 'h') {
-    url = 'http://' + url;
-  } else if (prefix === 'H') {
-    url = 'https://' + url;
-  }
-
-  // Add the suffix back
-  if (suffix === '1') {
-    url += '.png';
-  } else if (suffix === '2') {
-    url += '.jpg';
-  } else if (suffix === '3') {
-    url += '.jpeg';
-  } else if (suffix === '4') {
-    url += '.gif';
-  }
-
-  return url;
 }
 function Encode(url) {
   let encoded = "l$"

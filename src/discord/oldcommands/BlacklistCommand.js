@@ -1,7 +1,6 @@
 const axios = require("axios");
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const fs = require('fs');
 
 
@@ -18,12 +17,10 @@ async function getUUIDFromUsername(username) {
         try {
             const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
             const uuid = data.id
-            const user = username
             return uuid
         } catch {
             const { data } = await axios.get('https://api.ashcon.app/mojang/v2/user/' + username)
             const uuid = data.uuid.replace("-","");
-            const user = username
             return uuid
         }
 

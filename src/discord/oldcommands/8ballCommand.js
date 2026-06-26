@@ -1,7 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json")
-const fs = require('fs');
 
 async function ask() {
     const eightball = [

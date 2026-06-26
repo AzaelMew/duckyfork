@@ -1,6 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
 const fs = require('fs');
 async function getUUIDFromUsername(username) {
@@ -11,12 +10,10 @@ async function getUUIDFromUsername(username) {
         try {
             const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
             const uuid = data.id
-            const user = username
             return uuid
         } catch {
             const { data } = await axios.get('https://api.ashcon.app/mojang/v2/user/' + username)
             const uuid = data.uuid.replace("-","");
-            const user = username
             return uuid
         }
 
@@ -40,7 +37,6 @@ class KickCommand extends DiscordCommand {
     else{
       getUUIDFromUsername(user).then(uuid => {
         let blacklist = fs.readFileSync('./src/blacklist.txt', 'utf-8');
-        const blacklistedIDs = blacklist.trim().split('\n');
             if (!blacklist.includes(uuid)) {
               this.sendMinecraftMessage(`/oc ${user} ${uuid} kicked, and added to blacklist.`)
                 blacklist += uuid + "\n";

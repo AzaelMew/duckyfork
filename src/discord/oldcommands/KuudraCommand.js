@@ -1,28 +1,14 @@
 //Yonko yonked this
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
-function numberWithCommas(x) {
-  if (x > 999815672) {
-    x = x.toString().split(".")[0]
-    x = x.toString().slice(0, -6) + "815672";
-  }
-  else {
-    x = x.toString().split(".")[0]
-  }
-  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
 async function getUUIDFromUsername(username) {
   if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
     return "Error"
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }

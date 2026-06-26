@@ -1,5 +1,4 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 
 class GHCommand extends minecraftCommand {
     constructor(minecraft) {

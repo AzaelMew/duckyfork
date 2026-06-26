@@ -1,8 +1,6 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 function numberWithCommas(x) {
   x = x.toString().split(".")[0]
@@ -14,8 +12,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }
@@ -36,7 +32,7 @@ async function getStatsFromUUID(name, profile) {
     }
     const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
     console.log(data.data)
-    for (i = 0; i < Object.keys(data.data).length; i++) {
+    for (let i = 0; i < Object.keys(data.data).length; i++) {
       if (data.data[i].name.toLowerCase() == profile.toLowerCase()) {
         const nw = numberWithCommas(data.data[i].networth.networth)
         const farming = data.data[i]?.skills?.farming.level

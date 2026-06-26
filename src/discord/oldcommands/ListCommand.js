@@ -1,4 +1,4 @@
-const { ApplicationFlagsBitField } = require('discord.js');
+const HypixelDiscordChatBridgeError = require("../../contracts/HypixelDiscordChatBridgeError.js");
 const DiscordCommand = require('../../contracts/DiscordCommand')
 const { Embed } = require("../../contracts/embedHandler.js");
 

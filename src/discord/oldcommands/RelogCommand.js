@@ -1,6 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 
 class RelogCommand extends DiscordCommand {
   constructor(discord) {

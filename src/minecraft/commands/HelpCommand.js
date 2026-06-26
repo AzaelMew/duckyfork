@@ -1,6 +1,4 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
-const fs = require('fs');
 
 class PingCommand extends minecraftCommand {
   constructor(minecraft) {

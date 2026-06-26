@@ -1,11 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
-const axios = require("axios");
-const { time } = require('console');
-const fs = require('fs');
-const filename = 'lastDogCalledTime.txt'
-let lastRun
 
 
 class ChonkCommand extends DiscordCommand {
@@ -19,7 +13,6 @@ class ChonkCommand extends DiscordCommand {
 
   onCommand(message) {
     const args = this.getArgs(message)
-    const user = args.shift()
 
         message.channel.send({
           embeds: [{

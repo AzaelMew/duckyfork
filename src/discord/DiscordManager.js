@@ -10,7 +10,6 @@ const Logger = require(".././Logger.js");
 const path = require("node:path");
 const fs = require("fs");
 const axios = require('axios');
-const { description } = require("./commands/updateCommand.js");
 
 class DiscordManager extends CommunicationBridge {
   constructor(app) {
@@ -282,7 +281,7 @@ class DiscordManager extends CommunicationBridge {
 
   async onOfficerBroadcast({ username, message, guildRank }) {
     switch (this.app.config.discord.messageMode.toLowerCase()) {
-      case 'bot':
+      case 'bot': {
         const channel = await this.stateHandler.getChannel("officer");
 
         //sends to other bridge
@@ -310,6 +309,7 @@ class DiscordManager extends CommunicationBridge {
         })
         break
 
+      }
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
@@ -334,7 +334,7 @@ class DiscordManager extends CommunicationBridge {
   async onTextEmbedBroadcast({ username, message, guildRank, url, overflow }) {
     Logger.broadcastMessage(`${username} [${guildRank}]: ${message}`, "Event")
     switch (config.discord.other.messageMode.toLowerCase()) {
-      case 'bot':
+      case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
           embeds: [{
@@ -355,6 +355,7 @@ class DiscordManager extends CommunicationBridge {
         })
         break
 
+      }
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
@@ -369,7 +370,7 @@ class DiscordManager extends CommunicationBridge {
   async onFuckEmbedBroadcast({ username, message, url }) {
 
     switch (config.discord.other.messageMode.toLowerCase()) {
-      case 'bot':
+      case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
           embeds: [{
@@ -387,6 +388,7 @@ class DiscordManager extends CommunicationBridge {
         })
         break
 
+      }
       case 'webhook':
         message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
@@ -402,7 +404,7 @@ class DiscordManager extends CommunicationBridge {
     Logger.broadcastMessage(image, "Event");
 
     switch (config.discord.other.messageMode.toLowerCase()) {
-      case 'bot':
+      case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
           embeds: [{
@@ -422,6 +424,7 @@ class DiscordManager extends CommunicationBridge {
         })
         break
 
+      }
       case 'webhook':
         //message = message.replace(/@/g, '') // Stop pinging @everyone or @here
         /*this.app.discord.webhook.send(

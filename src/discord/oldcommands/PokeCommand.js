@@ -1,11 +1,8 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const { time } = require('console');
 const fs = require('fs');
 const filename = 'lastCalledTime.txt'
-let lastRun
 
 
 async function getPoke() {

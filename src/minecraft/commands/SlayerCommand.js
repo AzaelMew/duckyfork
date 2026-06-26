@@ -1,7 +1,5 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 function numberWithCommas(x) {
   if(x>999815672){
@@ -19,8 +17,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }
@@ -51,7 +47,7 @@ async function getSlayerFromUUID(name){
     return stats
 }
 catch (error) {
-  e = error.message
+  let e = error.message
   if(e.includes("status code 500")){
     return "is an Invalid Username"
   }

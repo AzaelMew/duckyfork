@@ -1,10 +1,8 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const axios = require("axios");
 const eventBOT = new minecraftCommand(bot);
 const schedule = require('node-schedule');
-const fs = require("fs");
 let ini = []
 let kickables = []
 
@@ -79,9 +77,6 @@ async function getActivity(uuid, rank) {
         return [];
     }
 }
-async function getInactiveFromUsername(username) {
-    return await getInactiveFromUUID(await getUUIDFromUsername(username))
-}
 // Autoclaim
 async function getUUIDFromUsername(username) {
     if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
@@ -119,13 +114,12 @@ async function getRolesFromUUID(uuid) {
         }
         else {
             let targetUUID
-            targetUUID = uuid
-            let name
+            _targetUUID = uuid
             ini = []
-            adv = []
-            vet = []
-            champ = []
-            for (i = 0; i < data.guild.members.length + 1; i++) {
+            let adv = []
+            let vet = []
+            let champ = []
+            for (let i = 0; i < data.guild.members.length + 1; i++) {
                 await new Promise(resolve => setTimeout(resolve, 250));
                 if (i <= data.guild.members.length - 1) {
                     let joined = data?.guild.members[i]?.joined
@@ -143,7 +137,7 @@ async function getRolesFromUUID(uuid) {
                     }
                 }
                 else if (i == data.guild.members.length) {
-                    for (s = 0; s < 100; s++) {
+                    for (let s = 0; s < 100; s++) {
                         await new Promise(resolve => setTimeout(resolve, 50));
                         if (s == 100) {
                             return
@@ -154,7 +148,7 @@ async function getRolesFromUUID(uuid) {
         }
     }
     catch (error) {
-        e = error.message
+        let e = error.message
         if (e.includes("status code 500")) {
             return "Error has occured"
         }
@@ -173,7 +167,7 @@ async function getRank(uuid, rank, xp) {
     const { data } = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
     const name = await getUsernameFromUUID(uuid)
     let newlvl = 0
-    for (b = 0; b < Object.keys(data.profiles).length; b++) {
+    for (let b = 0; b < Object.keys(data.profiles).length; b++) {
         if (newlvl < data.profiles[b]?.members[uuid]?.leveling?.experience) {
             newlvl = data.profiles[b]?.members[uuid]?.leveling?.experience
         }
@@ -215,9 +209,6 @@ const ClaimTime = '00 20 * * *'; // Example: Run at 14:30 (2:30 PM)
 // Schedule the task
 schedule.scheduleJob(ClaimTime, () => {
     getRolesFromUsername("shana_splatoon").then(a => {
-        const cat = 0
-        const cat2 = 0
-        const cat3 = 0
         const interval = 750; // how much time should the delay between two iterations be (in milliseconds)?
         for (let index = 0; index < ini.length; ++index) {
             const el = ini[index]

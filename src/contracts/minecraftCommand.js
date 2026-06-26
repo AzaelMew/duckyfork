@@ -1,7 +1,6 @@
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const helperFunctions = require("./helperFunctions.js");
 const config = require("../../config.json");
-const axios = require("axios");
 
 
 class minecraftCommand {

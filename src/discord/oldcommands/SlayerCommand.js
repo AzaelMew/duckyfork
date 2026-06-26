@@ -1,8 +1,6 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 function numberWithCommas(x) {
   if(x>999815672){
@@ -20,8 +18,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }

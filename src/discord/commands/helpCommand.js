@@ -26,7 +26,7 @@ module.exports = {
         })
         .join("");
 
-      const minecraftCommands = fs
+      const _minecraftCommands = fs
         .readdirSync("./src/minecraft/commands")
         .filter((file) => file.endsWith(".js"))
         .map((file) => {

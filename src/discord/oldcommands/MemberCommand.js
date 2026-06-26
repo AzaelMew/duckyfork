@@ -8,8 +8,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }
@@ -36,8 +34,7 @@ async function getGMemberFromUUID(uuid) {
     else {
       let targetUUID
       targetUUID = uuid
-      let name
-      for (i = 0; i < data.guild.members.length; i++) {
+      for (let i = 0; i < data.guild.members.length; i++) {
         if (data.guild.members[i].uuid == targetUUID) {
           const rank = data.guild.members[i].rank
           let joined = data.guild.members[i].joined
@@ -84,7 +81,7 @@ async function getGMemberFromUUID(uuid) {
 
           const total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
 
-          ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
+          let ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
           return ret
         }
 

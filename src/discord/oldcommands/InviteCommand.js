@@ -1,7 +1,6 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
 const config = require("../../../config.json");
-const fs = require('fs');
 const axios = require("axios");
 let user = null
 

@@ -6,227 +6,19 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const hypixel = require("../../contracts/API/HypixelRebornAPI.js");
 const { getUUID } = require("../../contracts/API/mowojangAPI.js");
 const eventHandler = require("../../contracts/EventHandler.js");
-const getWeight = require("../../../API/stats/weight.js");
 const { isUuid } = require("../../../API/utils/uuid.js");
 const messages = require("../../../messages.json");
 const { EmbedBuilder } = require("discord.js");
 const config = require("../../../config.json");
 const Logger = require("../../Logger.js");
 const { readFileSync } = require("fs");
-const axios = require("axios");
 const fs = require('fs');
-const path = require('path');
-const { setInterval } = require('timers/promises');
-const Canvas = require('canvas');
-const imgur = require('imgur-anonymous-uploader');
-const { url } = require('inspector');
-const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
-
-let retsu = ""
-let mes = "";
-Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
-Canvas.registerFont('./src/fonts/minecraft-bold.otf', { family: 'MinecraftBold' });
-Canvas.registerFont('./src/fonts/2_Minecraft-Italic.otf', { family: 'MinecraftItalic' });
-Canvas.registerFont('./src/fonts/unifont.ttf', { family: 'MinecraftUnicode' });
-const RGBA_COLOR = {
-  0: 'rgba(0,0,0,1)',
-  1: 'rgba(0,0,170,1)',
-  2: 'rgba(0,170,0,1)',
-  3: 'rgba(0,170,170,1)',
-  4: 'rgba(170,0,0,1)',
-  5: 'rgba(170,0,170,1)',
-  6: 'rgba(255,170,0,1)',
-  7: 'rgba(170,170,170,1)',
-  8: 'rgba(85,85,85,1)',
-  9: 'rgba(85,85,255,1)',
-  a: 'rgba(85,255,85,1)',
-  b: 'rgba(85,255,255,1)',
-  c: 'rgba(255,85,85,1)',
-  d: 'rgba(255,85,255,1)',
-  e: 'rgba(255,255,85,1)',
-  f: 'rgba(255,255,255,1)',
-};
-
-async function getCanvasWidthAndHeight(lore) {
-  const canvas = Canvas.createCanvas(1, 1);
-  const ctx = canvas.getContext('2d');
-  ctx.font = '24px Minecraft';
-
-  let highestWidth = 0;
-  for (let i = 0; i < lore.length; i++) {
-    const width = ctx.measureText(lore[i].replace(/\u00A7[0-9A-FK-OR]/gi, '')).width;
-    if (width > highestWidth) {
-      highestWidth = width;
-    }
-  }
-
-  return { height: lore.length * 24 + 15, width: highestWidth + 60 };
-}
-
-async function renderLore(lore) {
-  lore = lore.split("\n")
-  const measurements = await getCanvasWidthAndHeight(lore);
-  const canvas = Canvas.createCanvas(measurements.width, measurements.height);
-  const ctx = canvas.getContext('2d');
-  // BACKGROUND
-  ctx.fillStyle = '#100110';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // FONT
-  ctx.shadowOffsetX = 3;
-  ctx.shadowOffsetY = 3;
-  ctx.shadowColor = '#131313';
-  ctx.font = '24px Minecraft';
-  ctx.fillStyle = '#ffffff';
-
-  // TEXT
-  for (const [index, item] of Object.entries(lore)) {
-    let width = 10;
-    const splitItem = item.split('§');
-    if (splitItem[0].length == 0) splitItem.shift();
-
-    for (const toRenderItem of splitItem) {
-      ctx.fillStyle = RGBA_COLOR[toRenderItem[0]];
-
-      if (toRenderItem.startsWith('l')) ctx.font = '24px MinecraftBold, MinecraftUnicode';
-      else if (toRenderItem.startsWith('o')) ctx.font = '24px MinecraftItalic, MinecraftUnicode';
-      else ctx.font = '24px Minecraft, MinecraftUnicode';
-
-      ctx.fillText(toRenderItem.substring(1), width, index * 24 + 29);
-      width += ctx.measureText(toRenderItem.substring(1)).width;
-    }
-  }
-  return canvas.toBuffer();
-}
-async function getLoreFromID(id) {
-  const lore = await axios.post('https://baltraz.is-a.dev/getItem', {
-    itemUUID: id
-  })
-    .then(response => {
-      const lore = `${response.data.name}\n${response.data.lore.join('\n')}`
-      return lore
-    })
-    .catch(error => {
-      console.error(error);
-    });
-  return lore
-}
-async function getItemLore(id) {
-  const lore = await getLoreFromID(id)
-  const renderedItem = await renderLore(lore)
-  const uploadResponse = await uploader.uploadBuffer(renderedItem);
-  if (!uploadResponse.url) return "Failed to upload image.";
-  else return uploadResponse.url
-}
-function charInc(str, int) {
-  const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let incrementedStr = '';
-  for (let i = 0; i < str.length; i++) {
-    const char = str[i];
-    const index = charSet.indexOf(char);
-
-    if (index == -1) {
-      incrementedStr += char;
-    } else {
-      let offset = index + int
-      while (offset >= charSet.length) {
-        offset -= charSet.length
-      }
-      while (offset < 0) {
-        offset += charSet.length
-      }
-      const nextChar = charSet[offset];
-      incrementedStr += nextChar;
-    }
-  }
-  return incrementedStr;
-}
-function decode(string) {
-  if (!string.startsWith('l$')) {
-    throw new Error('String does not appear to be in STuF');
-  }
-  const prefix = string[2];
-  const suffix = string[3];
-  const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-  const urlBody = string.slice(string.indexOf('|') + 1);
-
-  const first9 = urlBody.slice(0, 9 - dotIndices.length);
-  const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
-
-  let url = first9 + then;
-  url = charInc(url, -1)
-
-  // Restore the dots in the first part of the URL
-  dotIndices.forEach((index) => {
-    url = url.slice(0, index) + '.' + url.slice(index);
-  });
-
-  // Add the prefix back
-  if (prefix === 'h') {
-    url = 'http://' + url;
-  } else if (prefix === 'H') {
-    url = 'https://' + url;
-  }
-
-  // Add the suffix back
-  if (suffix === '1') {
-    url += '.png';
-  } else if (suffix === '2') {
-    url += '.jpg';
-  } else if (suffix === '3') {
-    url += '.jpeg';
-  } else if (suffix === '4') {
-    url += '.gif';
-  }
-
-  return url;
-}
-function Encode(url) {
-  let encoded = "l$"
-  if (url.startsWith('http://')) {
-    encoded += 'h';
-    url = url.slice(7); // Remove the 'http://' part
-  } else if (url.startsWith('https://')) {
-    encoded += 'H';
-    url = url.slice(8); // Remove the 'https://' part
-  }
-
-  if (url.endsWith('.png')) {
-    encoded += '1';
-    url = url.slice(0, -4); // Remove the '.png' part
-  } else if (url.endsWith('.jpg')) {
-    encoded += '2';
-    url = url.slice(0, -4); // Remove the '.jpg' part
-  } else if (url.endsWith('.jpeg')) {
-    encoded += '3';
-    url = url.slice(0, -5); // Remove the '.jpeg' part
-  } else if (url.endsWith('.gif')) {
-    encoded += '4';
-    url = url.slice(0, -4); // Remove the '.gif' part
-  } else {
-    encoded += '0';
-  }
-
-  const dotIndices = [];
-  for (let i = 0; (i < url.length) && (i <= 8); i++) {
-    if (url[i] === '.') {
-      dotIndices.push(i);
-      if (dotIndices.length === 9) break; // Stop after 9 dots
-    }
-  }
-
-  let first9 = url.substring(0, 9)
-  const then = url.substring(9).replace(/\./g, '^');
-  first9 = first9.replace(/\./g, '');
-  const shifted = charInc(first9 + then, 1)
-
-  encoded += dotIndices.map(index => index.toString()).join('') + '|';
-  encoded += shifted
-
-
-  return encoded;
-}
 const { makeid } = require("../../contracts/util/makeid.js");
+const { getItemLore } = require("./loreRenderer.js");
+const { encode: stufEncode, decode: stufDecode } = require("./stufCodec.js");
+const MessageTypes = require("./messageTypes.js");
+
+let retsu = "";
 
 class StateHandler extends eventHandler {
   constructor(minecraft, command, discord) {
@@ -823,7 +615,7 @@ class StateHandler extends eventHandler {
         for (let i = 0; i < message2.length; i++) {
           if (message2[i].startsWith('l$')) {
             const temp = message2[i]
-            let link = decode(message2[i])
+            let link = stufDecode(message2[i])
             message2 = message.replace(temp, link)
             if (link.endsWith(".jpg") || link.endsWith(".png") || link.endsWith(".jpeg") || link.endsWith(".webp") || link.endsWith(".gif")) {
               if(link.includes("img.azael.moe")){
@@ -861,7 +653,7 @@ class StateHandler extends eventHandler {
               message: newmessage,
               guildRank: guildRank,
               url: responseurl,
-              overflow: overflow.replace(itemNumber,Encode(responseurl))
+              overflow: overflow.replace(itemNumber,stufEncode(responseurl))
             })
             return this.bot.chat(`/gc ${username}: ${responseurl}`)
           })

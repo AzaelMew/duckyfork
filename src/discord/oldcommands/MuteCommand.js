@@ -1,7 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
-const axios = require("axios");
 
 class MuteCommand extends DiscordCommand {
   constructor(discord) {

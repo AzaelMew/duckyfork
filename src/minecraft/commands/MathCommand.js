@@ -1,7 +1,5 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 const { makeid } = require("../../contracts/util/makeid.js");
 
 async function math(message){

@@ -1,11 +1,8 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const { time } = require('console');
 const fs = require('fs');
 const filename = 'lastCalledTime.txt'
-let lastRun
 
 
 async function getNom() {
@@ -55,7 +52,6 @@ class NomCommand extends DiscordCommand {
     }
 
     onCommand(message) {
-        const args = this.getArgs(message)
 
         getNom().then(Nom => {
             if (Nom == "Please wait 5 seconds before running this command again") {

@@ -1,11 +1,8 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const { time } = require('console');
 const fs = require('fs');
 const filename = 'lastCalledTime.txt'
-let lastRun
 
 async function getNeko() {
   return new Promise((resolve, reject) => {
@@ -54,7 +51,6 @@ class CaatCommand extends DiscordCommand {
 
   onCommand(message) {
     const args = this.getArgs(message)
-    const user = args.shift()
 
     getNeko().then(neko => {
       if(neko == "Please wait 5 seconds before running this command again"){

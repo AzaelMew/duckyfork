@@ -1,7 +1,6 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
 const config = require("../../../config.json");
-const fs = require('fs');
 
 function splitArrayThreeWays(arr) {
   const len = arr.length;
@@ -16,7 +15,6 @@ function splitArrayThreeWays(arr) {
 
   return [firstPart, secondPart, thirdPart, fourthPart];
 }
-const { version } = require('../../../package.json')
 
 class HelpCommand extends DiscordCommand {
   constructor(discord) {

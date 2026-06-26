@@ -1,6 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 
 class SetrankCommand extends DiscordCommand {
   constructor(discord) {

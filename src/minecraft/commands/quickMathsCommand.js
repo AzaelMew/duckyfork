@@ -32,7 +32,6 @@ class QuickMathsCommand extends minecraftCommand {
 
   async onCommand(username, message) {
     try {
-      const userUsername = username;
       const operands = [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)];
       const operators = ["+", "-", "*"];
       const operator = operators[Math.floor(Math.random() * operators.length)];

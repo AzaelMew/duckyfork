@@ -1,4 +1,3 @@
-const { uploadImage } = require("../../contracts/API/imgurAPI.js");
 const { demojify } = require("discord-emoji-converter");
 const config = require("../../../config.json");
 
@@ -7,7 +6,6 @@ const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
-const { url } = require("inspector");
 
 async function downloadUploadDeleteImage(imageUrl) {
   try {
@@ -71,46 +69,6 @@ function charInc(str, int) {
     }
   }
   return incrementedStr;
-}
-function decode(string) {
-  if (!string.startsWith('l$')) {
-    throw new Error('String does not appear to be in STuF');
-  }
-  const prefix = string[2];
-  const suffix = string[3];
-  const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-  const urlBody = string.slice(string.indexOf('|') + 1);
-
-  const first9 = urlBody.slice(0, 9 - dotIndices.length);
-  const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
-
-  let url = first9 + then;
-  url = charInc(url, -1)
-
-  // Restore the dots in the first part of the URL
-  dotIndices.forEach((index) => {
-    url = url.slice(0, index) + '.' + url.slice(index);
-  });
-
-  // Add the prefix back
-  if (prefix === 'h') {
-    url = 'http://' + url;
-  } else if (prefix === 'H') {
-    url = 'https://' + url;
-  }
-
-  // Add the suffix back
-  if (suffix === '1') {
-    url += '.png';
-  } else if (suffix === '2') {
-    url += '.jpg';
-  } else if (suffix === '3') {
-    url += '.jpeg';
-  } else if (suffix === '4') {
-    url += '.gif';
-  }
-
-  return url;
 }
 async function Encode(url) {
   let encoded = "l$"

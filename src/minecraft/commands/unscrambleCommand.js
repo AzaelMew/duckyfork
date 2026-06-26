@@ -1,6 +1,5 @@
 const { getRandomWord, scrambleWord } = require("../constants/words.js");
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const getWord = (message) => message.split(" ").pop();
 
 const cooldowns = new Map();
@@ -34,7 +33,6 @@ class unscrambleCommand extends minecraftCommand {
 
   async onCommand(username, message) {
     try {
-      const userUsername = username;
       const length = this.getArgs(message)[0];
       const answer = getRandomWord(length);
       const scrambledWord = scrambleWord(answer);

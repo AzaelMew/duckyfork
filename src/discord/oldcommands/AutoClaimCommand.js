@@ -4,29 +4,8 @@ const config = require("../../../config.json");
 const axios = require("axios");
 const fs = require('fs');
 
-function readOrUpdateNumber(jsonFilePath, role) {
-  // Read the JSON file
-  const jsonData = JSON.parse(fs.readFileSync(jsonFilePath, 'utf-8'));
-
-  role = role.toLowerCase()
-  // Return the number from the JSON data based on the role
-  if (role === 'legend') {
-    return jsonData.legend;
-  } else if (role === 'champion') {
-    return jsonData.champion;
-  } else if (role === 'knight') {
-    return jsonData.knight;
-  } else if (role === 'recruit') {
-    return jsonData.recruit;
-  } else {
-    throw new Error('Invalid role. Use "Legend", "Champion", "Knight", or "Recruit".');
-  }
-}
 
 let ini = []
-let adv = []
-let vet = []
-let champ = []
 async function getUUIDFromUsername(username) {
   if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
     return "Error"
@@ -63,13 +42,12 @@ async function getGMemberFromUUID(uuid, message) {
     }
     else {
       let targetUUID
-      targetUUID = uuid
-      let name
+      _targetUUID = uuid
       ini = []
       adv = []
       vet = []
       champ = []
-      for (i = 0; i < data.guild.members.length + 1; i++) {
+      for (let i = 0; i < data.guild.members.length + 1; i++) {
         await new Promise(resolve => setTimeout(resolve, 250));
         if (i <= data.guild.members.length - 1) {
           let joined = data?.guild.members[i]?.joined
@@ -87,7 +65,7 @@ async function getGMemberFromUUID(uuid, message) {
           }
         }
         else if (i == data.guild.members.length) {
-          for (s = 0; s < 100; s++) {
+          for (let s = 0; s < 100; s++) {
             await new Promise(resolve => setTimeout(resolve, 50));
             if (s == 100) {
               return
@@ -98,7 +76,7 @@ async function getGMemberFromUUID(uuid, message) {
     }
   }
   catch (error) {
-    e = error.message
+    let e = error.message
     if (e.includes("status code 500")) {
       return "Error has occured"
     }
@@ -118,7 +96,7 @@ async function getActivity(uuid, rank, xp) {
   const { data } = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
   const name = await getUsernameFromUUID(uuid)
   let newlvl = 0
-  for (b = 0; b < Object.keys(data.profiles).length; b++) {
+  for (let b = 0; b < Object.keys(data.profiles).length; b++) {
     if (newlvl < data.profiles[b]?.members[uuid]?.leveling?.experience) {
       newlvl = data.profiles[b]?.members[uuid]?.leveling?.experience
     }
@@ -163,12 +141,8 @@ class AutoclaimCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    const args = message.content.trim().split(/\s+/);
 
     getGMemberFromUsername("shana_splatoon", message).then(a => {
-      const cat = 0
-      const cat2 = 0
-      const cat3 = 0
       const interval = 750; // how much time should the delay between two iterations be (in milliseconds)?
       for (let index = 0; index < ini.length; ++index) {
         const el = ini[index]

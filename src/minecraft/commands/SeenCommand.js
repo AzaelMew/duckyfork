@@ -1,7 +1,6 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 function timeSince(t1, t2) {
 	let secondsDiff = (t1 - t2) / 1000;
@@ -47,7 +46,6 @@ async function getUUIDFromUsername(username){
     }
     else{
       const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-      const uuid = data.id
       return data.id
   }}
   let offlineFor

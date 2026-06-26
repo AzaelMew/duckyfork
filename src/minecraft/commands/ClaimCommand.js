@@ -1,37 +1,10 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const axios = require("axios");
 const fs = require('fs');
 
 let rank
 
-function readOrUpdateNumber(jsonFilePath, role) {
-    // Read the JSON file
-    const jsonData = JSON.parse(fs.readFileSync(jsonFilePath, 'utf-8'));
-  
-    role = role.toLowerCase()
-    // Return the number from the JSON data based on the role
-    if (role === 'legend') {
-        return jsonData.legend;
-    } else if (role === 'champion') {
-        return jsonData.champion;
-    } else if (role === 'knight') {
-        return jsonData.knight;
-    } else if (role === 'recruit') {
-        return jsonData.recruit;
-    } else {
-        throw new Error('Invalid role. Use "Legend", "Champion", "Knight", or "Recruit".');
-    }
-  }
 
-function numberWithCommas(x) {
-    x = x.toString().split(".")[0]
-    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-function round(value, precision) {
-    var multiplier = Math.pow(10, precision || 0);
-    return Math.round(value * multiplier) / multiplier;
-}
 async function getStatsFromUsername(username, profile) {
     return await getStatsFromUUID(await getUUIDFromUsername(username), profile)
 }
@@ -41,15 +14,10 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        const uuid = data.id
-        const user = username
         return data.id
     }
 }
 async function getStatsFromUUID(name, profile) {
-    const challenger = 12000
-    const expert = 20000
-    const master = 30000
 
     try {
         if (name == undefined) {
@@ -70,20 +38,23 @@ async function getStatsFromUUID(name, profile) {
 
         console.log(data)
         let newlvl = 0
-        for (b = 0; b < Object.keys(data.data).length; b++) {
+        for (let b = 0; b < Object.keys(data.data).length; b++) {
             if (newlvl < data.data[b].sblevel) {
                 newlvl = data.data[b].sblevel
             }
         }
         console.log(newlvl)
+        let legend, champion, knight
         if (newlvl >= legend) {
             rank = "leg"
             return rank
         }
+        let champion
         else if (newlvl >= champion) {
             rank = "champ"
             return rank
         }
+        let knight
         else if (newlvl >= knight) {
             rank = "vet"
             return rank

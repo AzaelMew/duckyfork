@@ -46,7 +46,6 @@ async function getUUIDFromUsername(username) {
     }
     else {
         const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        const uuid = data.id
         return data.id
     }
 }

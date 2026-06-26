@@ -2,8 +2,6 @@ const DiscordCommand = require('../../contracts/DiscordCommand')
 
 const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
-const { env } = require('process');
 const { getNetworth } = require('skyhelper-networth');
 
 async function getUUIDFromUsername(username) {
@@ -12,8 +10,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }
@@ -22,7 +18,7 @@ function numberWithCommas(number) {
     return 0
   }
   number = number.toFixed(0);
-  decPlaces = 1
+  let decPlaces = 1
   decPlaces = Math.pow(10, decPlaces);
   var abbrev = ["k", "m", "b", "t"];
   for (var i = abbrev.length - 1; i >= 0; i--) {

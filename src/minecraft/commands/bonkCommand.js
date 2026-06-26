@@ -1,10 +1,7 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const axios = require("axios");
-const { time } = require('console');
 const fs = require('fs');
 const filename = 'lastCalledTime.txt'
-let lastRun
 async function getBonk() {
     return new Promise((resolve, reject) => {
         try {

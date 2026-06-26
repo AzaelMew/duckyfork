@@ -1,19 +1,7 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
-function numberWithCommas(x) {
-  if (x > 999815672) {
-    x = x.toString().split(".")[0]
-    x = x.toString().slice(0, -6) + "815672";
-  }
-  else {
-    x = x.toString().split(".")[0]
-  }
-  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
 function round(value, precision) {
   var multiplier = Math.pow(10, precision || 0);
   return Math.round(value * multiplier) / multiplier;
@@ -24,8 +12,6 @@ async function getUUIDFromUsername(username) {
   }
   else {
     const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-    const uuid = data.id
-    const user = username
     return data.id
   }
 }

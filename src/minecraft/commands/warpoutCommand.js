@@ -1,5 +1,4 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const { makeid } = require("../../contracts/util/makeid.js");
 class warpoutCommand extends minecraftCommand {

@@ -1,6 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
 function convertSecondsToMinutesAndSeconds(milliseconds) {
     var minutes = Math.floor(milliseconds / 60000);
@@ -22,10 +21,9 @@ async function capitalizeFirstLetter(string) {
     string = string.toLowerCase()
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
-const { makeid } = require("../../contracts/util/makeid.js");
 async function getJacobs() {
     const { data } = await axios.get("https://dawjaw.net/jacobs")
-    for (jEvent of data) {
+    for (const jEvent of data) {
         const currentTime = Date.now();
         const eventTime = jEvent['time'] * 1000;
         if (currentTime < eventTime) {

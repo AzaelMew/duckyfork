@@ -5,7 +5,6 @@ const axios = require("axios");
 const nbt = require('prismarine-nbt');
 const Canvas = require('canvas');
 const imgur = require('imgur-anonymous-uploader');
-const { url } = require('inspector');
 const util = require('util');
 const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
@@ -53,46 +52,6 @@ function charInc(str, int) {
         }
     }
     return incrementedStr;
-}
-function decode(string) {
-    if (!string.startsWith('l$')) {
-        throw new Error('String does not appear to be in STuF');
-    }
-    const prefix = string[2];
-    const suffix = string[3];
-    const dotIndices = string.slice(4, string.indexOf('|')).split('').map(Number);
-    const urlBody = string.slice(string.indexOf('|') + 1);
-
-    const first9 = urlBody.slice(0, 9 - dotIndices.length);
-    const then = urlBody.slice(9 - dotIndices.length).replace(/\^/g, '.');
-
-    let url = first9 + then;
-    url = charInc(url, -1)
-
-    // Restore the dots in the first part of the URL
-    dotIndices.forEach((index) => {
-        url = url.slice(0, index) + '.' + url.slice(index);
-    });
-
-    // Add the prefix back
-    if (prefix === 'h') {
-        url = 'http://' + url;
-    } else if (prefix === 'H') {
-        url = 'https://' + url;
-    }
-
-    // Add the suffix back
-    if (suffix === '1') {
-        url += '.png';
-    } else if (suffix === '2') {
-        url += '.jpg';
-    } else if (suffix === '3') {
-        url += '.jpeg';
-    } else if (suffix === '4') {
-        url += '.gif';
-    }
-
-    return url;
 }
 function Encode(url) {
     let encoded = "l$"
@@ -221,7 +180,7 @@ async function getPlayer(player, profile) {
     if (!mojangResponse) throw new Error('Player not found');
     const hypixelResponse = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?uuid=${mojangResponse}&key=${config.minecraft.API.hypixelAPIkey}`);
     if (!hypixelResponse) throw new Error("Couldn't get a response from the API");
-    if (hypixelResponse.data.profiles === null) throw new Error(`Couldn\'t find any Skyblock profile that belongs to ${player}`);
+    if (hypixelResponse.data.profiles === null) throw new Error(`Couldn't find any Skyblock profile that belongs to ${player}`);
     let profileData = await getLastProfile(hypixelResponse.data);
     if (profile) {
         profileData = hypixelResponse.profiles.find((p) => p.cute_name.toLowerCase() === profile.toLowerCase()) || getLastProfile(hypixelResponse.data);
@@ -261,15 +220,6 @@ async function getData(message) {
     if (!uploadResponse.url) return `Failed to upload image.`;
 
     return `${uploadResponse.url}AWSSAW${username}`
-}
-async function getUUIDFromUsername(username) {
-    if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
-        return "Error"
-    }
-    else {
-        const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        return data.id
-    }
 }
 class RenderCommand extends DiscordCommand {
     constructor(discord) {

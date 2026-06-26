@@ -1,6 +1,5 @@
 const DiscordCommand = require('../../contracts/DiscordCommand')
 
-const config = require("../../../config.json");
 const axios = require("axios");
 
 async function getNeko() {
@@ -19,7 +18,6 @@ class NekoCommand extends DiscordCommand {
 
   onCommand(message) {
     const args = this.getArgs(message)
-    const user = args.shift()
 
     getNeko().then(neko => {
         message.channel.send({

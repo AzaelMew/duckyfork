@@ -1,5 +1,4 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
-const config = require("../../../config.json");
 
 class OverrideCommand extends minecraftCommand {
   constructor(minecraft) {
