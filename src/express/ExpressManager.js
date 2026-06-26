@@ -47,7 +47,7 @@ class ExpressManager {
     try {
       Logger.webMessage(`Incoming request from ${request.ip} to ${request.originalUrl}`)
 
-      if (request.headers?.authorization !== config.web.token && request.query?.key !== config.web.token) {
+      if (request.headers?.authorization !== config.web.token) {
         return response.status(401).json({
           success: false,
           reason: 'Invalid or Missing Authentication'
@@ -81,6 +81,12 @@ class ExpressManager {
           break
 
         case 'override':
+          if (config.web.allowRawCommands !== true) {
+            return response.status(403).json({
+              success: false,
+              reason: 'Raw command execution is disabled'
+            })
+          }
           if (this.missing(['message'], request.body)) {
             return response.status(400).json({
               success: false,
@@ -107,6 +113,18 @@ class ExpressManager {
           next()
           break
         case 'command':
+          if (config.web.allowRawCommands !== true) {
+            return response.status(403).json({
+              success: false,
+              reason: 'Raw command execution is disabled'
+            })
+          }
+          if (this.missing(['message'], request.body)) {
+            return response.status(400).json({
+              success: false,
+              reason: 'Malformed Body'
+            })
+          }
           next()
           break
 

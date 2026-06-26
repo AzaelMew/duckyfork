@@ -103,7 +103,8 @@
   "web": {
     "enabled": false,
     "port": 1439,
-    "token": "WEBSOCKET_TOKEN"
+    "token": "WEBSOCKET_TOKEN",
+    "allowRawCommands": false
   },
   "verification": {
     "enabled": false,

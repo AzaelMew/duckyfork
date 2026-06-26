@@ -6,3 +6,7 @@ logs/
 data/
 lastcalled.txt
 lastCalledTime.txt
+lastDogCalledTime.txt
+player.json
+.pnpm-debug.log
+npm-debug.log*

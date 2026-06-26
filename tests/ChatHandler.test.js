@@ -1,5 +1,37 @@
-const ChatHandler = require("../src/minecraft/handlers/ChatHandler.js");
 const { describe, it, expect, beforeEach } = require("@jest/globals");
+
+jest.mock("canvas", () => ({
+  registerFont: jest.fn(),
+  createCanvas: jest.fn(() => ({
+    width: 1,
+    height: 1,
+    getContext: () => ({
+      font: "",
+      fillStyle: "",
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      shadowColor: "",
+      measureText: (text) => ({ width: String(text).length * 10 }),
+      fillRect: jest.fn(),
+      fillText: jest.fn(),
+    }),
+    toBuffer: () => Buffer.from(""),
+  })),
+}));
+
+jest.mock("imgur-anonymous-uploader", () =>
+  jest.fn().mockImplementation(() => ({
+    uploadBuffer: jest.fn().mockResolvedValue({ url: "https://example.invalid/image.png" }),
+  })),
+);
+
+jest.mock("../src/discord/commands/updateCommand.js", () => ({}));
+jest.mock("../src/contracts/API/HypixelRebornAPI.js", () => ({}));
+jest.mock("../src/contracts/API/mowojangAPI.js", () => ({ getUUID: jest.fn() }));
+jest.mock("../API/functions/getLatestProfile.js", () => ({ getLatestProfile: jest.fn() }));
+jest.mock("../API/stats/weight.js", () => jest.fn());
+
+const ChatHandler = require("../src/minecraft/handlers/ChatHandler.js");
 
 describe("ChatHandler", () => {
   describe("uncoloredRegex", () => {

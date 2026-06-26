@@ -1,6 +1,7 @@
 const MinecraftManager = require("./minecraft/MinecraftManager.js");
 const DiscordManager = require("./discord/DiscordManager.js");
-const ExpressManager = require('./express/ExpressManager')
+const ExpressManager = require('./express/ExpressManager.js')
+const config = require("../config.json");
 // eslint-disable-next-line no-unused-vars
 const Configuration = require("./Configuration.js");
 // eslint-disable-next-line no-unused-vars
@@ -19,7 +20,10 @@ class Application {
   async connect() {
     this.discord.connect();
     this.minecraft.connect();
-    this.express.initialize()
+
+    if (config.web.enabled === true) {
+      this.express.initialize()
+    }
   }
 }
 
