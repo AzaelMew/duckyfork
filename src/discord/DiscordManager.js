@@ -10,6 +10,20 @@ const Logger = require(".././Logger.js");
 const path = require("node:path");
 const fs = require("fs");
 const axios = require('axios');
+const {
+  buildCommandEmbed,
+  buildImageEmbed,
+  buildMinecraftChatEmbed,
+  buildOfficerEmbed,
+  buildPlayerToggleEmbed,
+  buildTextImageEmbed,
+  cleanMessage,
+  extractLinks,
+  hexToDec,
+  minecraftAvatar,
+  removeMentions,
+  stripMinecraftFormatting,
+} = require("./broadcastFormatting.js");
 
 class DiscordManager extends CommunicationBridge {
   constructor(app) {
@@ -95,7 +109,7 @@ class DiscordManager extends CommunicationBridge {
     message = chat === "debugChannel" ? fullMessage : message;
     if (message !== undefined && chat !== "debugChannel") {
       Logger.broadcastMessage(
-        `${username} [${guildRank.replace(/§[0-9a-fk-or]/g, "").replace(/^\[|\]$/g, "")}]: ${message}`,
+        `${username} [${stripMinecraftFormatting(guildRank)}]: ${message}`,
         `Discord`,
       );
     }
@@ -116,31 +130,18 @@ class DiscordManager extends CommunicationBridge {
     }
 
     switch (mode) {
-      case "bot":
+      case "bot": {
         await channel.send({
-          embeds: [
-            {
-              description: message,
-              color: this.hexToDec(color),
-              timestamp: new Date(),
-              footer: {
-                text: guildRank,
-              },
-              author: {
-                name: username,
-                icon_url: `https://www.mc-heads.net/avatar/${username}`,
-              },
-            },
-          ],
+          embeds: [buildMinecraftChatEmbed({ message, color, guildRank, username })],
         });
 
-        if (message.includes("https://")) {
-          const links = message.match(/https?:\/\/[^\s]+/g).join("\n");
-
+        const links = extractLinks(message);
+        if (links) {
           channel.send(links);
         }
 
         break;
+      }
 
       case "webhook":
         message = this.cleanMessage(message);
@@ -156,7 +157,7 @@ class DiscordManager extends CommunicationBridge {
         });
         break;
 
-      case "minecraft":
+      case "minecraft": {
         if (fullMessage.length === 0) {
           return;
         }
@@ -169,12 +170,12 @@ class DiscordManager extends CommunicationBridge {
           ],
         });
 
-        if (message.includes("https://")) {
-          const links = message.match(/https?:\/\/[^\s]+/g).join("\n");
-
+        const links = extractLinks(message);
+        if (links) {
           channel.send(links);
         }
         break;
+      }
 
       default:
         throw new Error("Invalid message mode: must be bot, webhook or minecraft");
@@ -216,21 +217,7 @@ class DiscordManager extends CommunicationBridge {
   async onImageBroadcast({ username, url }) {
     const channel = await this.stateHandler.getChannel("Guild");
     channel.send({
-      embeds: [{
-        description: "",
-        color: 0x2A2A2A,
-        timestamp: new Date(),
-        footer: {
-          text: "BOT",
-        },
-        image: {
-          url: url,
-        },
-        author: {
-          name: `${username}`,
-          icon_url: 'https://www.mc-heads.net/avatar/' + username,
-        },
-      }],
+      embeds: [buildImageEmbed({ username, url, footer: "BOT" })],
     })
   }
 
@@ -311,26 +298,15 @@ class DiscordManager extends CommunicationBridge {
         await this.relayOfficerBridge({ username, message, guildRank });
 
         channel.send({
-          embeds: [{
-            description: message,
-            color: 0x2A2A2A,
-            timestamp: new Date(),
-            footer: {
-              text: guildRank + " - Sky",
-            },
-            author: {
-              name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
-            },
-          }],
+          embeds: [buildOfficerEmbed({ message, guildRank, username })],
         })
         break
 
       }
       case 'webhook':
-        message = message.replace(/@/g, '') // Stop pinging @everyone or @here
+        message = removeMentions(message) // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: minecraftAvatar(username) }
         )
         break
 
@@ -354,29 +330,15 @@ class DiscordManager extends CommunicationBridge {
       case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
-          embeds: [{
-            description: message,
-            color: 0x2A2A2A,
-            timestamp: new Date(),
-            footer: {
-              text: guildRank + " - Sky",
-            },
-            image: {
-              url: url,
-            },
-            author: {
-              name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
-            },
-          }],
+          embeds: [buildTextImageEmbed({ message, guildRank, username, url })],
         })
         break
 
       }
       case 'webhook':
-        message = message.replace(/@/g, '') // Stop pinging @everyone or @here
+        message = removeMentions(message) // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: minecraftAvatar(username) }
         )
         break
 
@@ -390,26 +352,15 @@ class DiscordManager extends CommunicationBridge {
       case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
-          embeds: [{
-            description: message,
-            color: 0x2A2A2A,
-            timestamp: new Date(),
-            image: {
-              url: url,
-            },
-            author: {
-              name: username,
-              icon_url: 'https://www.mc-heads.net/avatar/' + username,
-            },
-          }],
+          embeds: [buildImageEmbed({ username, url })],
         })
         break
 
       }
       case 'webhook':
-        message = message.replace(/@/g, '') // Stop pinging @everyone or @here
+        message = removeMentions(message) // Stop pinging @everyone or @here
         this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: minecraftAvatar(username) }
         )
         break
 
@@ -424,28 +375,15 @@ class DiscordManager extends CommunicationBridge {
       case 'bot': {
         const channel = await this.stateHandler.getChannel("Guild");
         channel.send({
-          embeds: [{
-            color: 0x2A2A2A,
-            timestamp: new Date(),
-            footer: {
-              text: "BOT",
-            },
-            image: {
-              url: image,
-            },
-            author: {
-              name: username,
-              icon_url: icon,
-            },
-          }],
+          embeds: [buildImageEmbed({ username, url: image, icon, footer: "BOT" })],
         })
         break
 
       }
       case 'webhook':
-        //message = message.replace(/@/g, '') // Stop pinging @everyone or @here
+        //message = removeMentions(message) // Stop pinging @everyone or @here
         /*this.app.discord.webhook.send(
-          message, { username: username, avatarURL: 'https://www.mc-heads.net/avatar/' + username }
+          message, { username: username, avatarURL: minecraftAvatar(username) }
         )*/
         break
 
@@ -458,20 +396,8 @@ class DiscordManager extends CommunicationBridge {
     Logger.broadcastMessage(message, "Event");
 
     const channel = await this.stateHandler.getChannel("Guild");
-    const icon = username.split("'")
     channel.send({
-      embeds: [{
-        description: message,
-        color: 0x2A2A2A,
-        timestamp: new Date(),
-        footer: {
-          text: "BOT",
-        },
-        author: {
-          name: username,
-          icon_url: 'https://www.mc-heads.net/avatar/' + icon[0],
-        },
-      }],
+      embeds: [buildCommandEmbed({ username, message })],
     })
   }
 
@@ -481,14 +407,7 @@ class DiscordManager extends CommunicationBridge {
 
     const channel = await this.stateHandler.getChannel("Guild");
     channel.send({
-      embeds: [{
-        description: message,
-        color: 0x2A2A2A,
-        timestamp: new Date(),
-        footer: {
-          text: "BOT",
-        },
-      }],
+      embeds: [buildCommandEmbed({ message })],
     })
   }
 
@@ -498,18 +417,7 @@ class DiscordManager extends CommunicationBridge {
 
     const channel = await this.stateHandler.getChannel("Guild");
     channel.send({
-      embeds: [{
-        description: message,
-        color: 0x2A2A2A,
-        timestamp: new Date(),
-        footer: {
-          text: "BOT",
-        },
-        author: {
-          name: username,
-          icon_url: icon,
-        },
-      }],
+      embeds: [buildCommandEmbed({ username, message, icon })],
     })
   }
 
@@ -519,16 +427,7 @@ class DiscordManager extends CommunicationBridge {
     switch (config.discord.other.messageMode.toLowerCase()) {
       case "bot":
         channel.send({
-          embeds: [
-            {
-              color: color,
-              timestamp: new Date(),
-              author: {
-                name: `${message}`,
-                icon_url: `https://www.mc-heads.net/avatar/${username}`,
-              },
-            },
-          ],
+          embeds: [buildPlayerToggleEmbed({ color, message, username })],
         });
         break;
       case "webhook":
@@ -565,29 +464,11 @@ class DiscordManager extends CommunicationBridge {
   }
 
   hexToDec(hex) {
-    if (hex === undefined) {
-      return 1752220;
-    }
-
-    if (typeof hex === "number") {
-      return hex;
-    }
-
-    return parseInt(hex.replace("#", ""), 16);
+    return hexToDec(hex);
   }
 
   cleanMessage(message) {
-    if (message === undefined) {
-      return "";
-    }
-
-    return message
-      .split("\n")
-      .map((part) => {
-        part = part.trim();
-        return part.length === 0 ? "" : part.replace(/@(everyone|here)/gi, "").trim() + " ";
-      })
-      .join("");
+    return cleanMessage(message);
   }
 
   formatMessage(message, data) {
