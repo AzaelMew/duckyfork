@@ -2,6 +2,8 @@ const express = require('express')
 const config = require("../../config.json");
 const Logger = require(".././Logger.js");
 const { makeid } = require("../contracts/util/makeid.js");
+const { isAuthorized, redactUrlSecrets } = require("./auth.js");
+const { missing, validateRequestBody } = require("./requestValidation.js");
 
 class ExpressManager {
   constructor(app) {
@@ -36,9 +38,9 @@ class ExpressManager {
 
   authenticate(request, response, next) {
     try {
-      Logger.webMessage(`Incoming request from ${request.ip} to ${request.originalUrl}`)
+      Logger.webMessage(`Incoming request from ${request.ip} to ${redactUrlSecrets(request.originalUrl)}`)
 
-      if (request.headers?.authorization !== config.web.token) {
+      if (!isAuthorized(request.headers, config.web.token)) {
         return response.status(401).json({
           success: false,
           reason: 'Invalid or Missing Authentication'
@@ -58,76 +60,17 @@ class ExpressManager {
 
   validateBody(request, response, next) {
     try {
-      const path = request.path.slice(5)
+      const result = validateRequestBody({
+        path: request.path,
+        body: request.body,
+        allowRawCommands: config.web.allowRawCommands,
+      })
 
-      switch (path) {
-        case 'setrank':
-          if (this.missing(['username', 'rank'], request.body)) {
-            return response.status(400).json({
-              success: false,
-              reason: 'Malformed Body'
-            })
-          }
-          next()
-          break
-
-        case 'override':
-          if (config.web.allowRawCommands !== true) {
-            return response.status(403).json({
-              success: false,
-              reason: 'Raw command execution is disabled'
-            })
-          }
-          if (this.missing(['message'], request.body)) {
-            return response.status(400).json({
-              success: false,
-              reason: 'Malformed Body'
-            })
-          }
-          next()
-          break
-        case 'patchnotes':
-          next()
-          break
-        case 'mutechat':
-          next()
-          break
-        case 'mute':
-          if (this.missing(['username', 'duration'], request.body)) {
-            return response.status(400).json({
-              success: false,
-              reason: 'Malformed Body'
-            })
-          }
-          break
-        case 'message':
-          next()
-          break
-        case 'command':
-          if (config.web.allowRawCommands !== true) {
-            return response.status(403).json({
-              success: false,
-              reason: 'Raw command execution is disabled'
-            })
-          }
-          if (this.missing(['message'], request.body)) {
-            return response.status(400).json({
-              success: false,
-              reason: 'Malformed Body'
-            })
-          }
-          next()
-          break
-
-        default:
-          if (this.missing(['username'], request.body)) {
-            return response.status(400).json({
-              success: false,
-              reason: 'Malformed Body'
-            })
-          }
-          next()
+      if (!result.valid) {
+        return response.status(result.status).json(result.body)
       }
+
+      next()
     } catch (error) {
       this.app.log.error(error)
 
@@ -139,183 +82,101 @@ class ExpressManager {
   }
 
   missing(array, object) {
-    try {
-      let missing = false
+    return missing(array, object)
+  }
 
-      array.forEach(element => {
-        if (!object[element]) missing = true
-      })
+  minecraftAvailable() {
+    return Boolean(this.app.minecraft.bot?.player)
+  }
 
-      return missing
-    } catch (error) {
-      return true
+  ok(response) {
+    return response.status(200).json({
+      success: true
+    })
+  }
+
+  minecraftUnavailable(response) {
+    return response.status(409).json({
+      success: false,
+      reason: 'Minecraft client is unavailable at this time'
+    })
+  }
+
+  internalError(response, reason = 'An internal server error occurred') {
+    return response.status(500).json({
+      success: false,
+      reason
+    })
+  }
+
+  sendMinecraftChat(response, message) {
+    if (!this.minecraftAvailable()) {
+      return this.minecraftUnavailable(response)
     }
+
+    this.app.minecraft.bot.chat(message)
+    return this.ok(response)
   }
 
   kick(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild kick ${request.body.username} ${request.body.reason ? request.body.reason : 'No reason specified'}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild kick ${request.body.username} ${request.body.reason ? request.body.reason : 'No reason specified'}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   mute(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild mute ${request.body.username}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild mute ${request.body.username}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   unMute(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild unmute ${request.body.username}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild unmute ${request.body.username}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   promote(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild promote ${request.body.username}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild promote ${request.body.username}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
   demote(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild demote ${request.body.username}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild demote ${request.body.username}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   override(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(request.body.message)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, request.body.message)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   patchnotes(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/gc NEW PATCHNOTES! ${request.body.url}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/gc NEW PATCHNOTES! ${request.body.url}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
@@ -349,50 +210,19 @@ class ExpressManager {
 
   invite(request, response) {
     try {
-
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild invite ${request.body.username}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild invite ${request.body.username}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
 
   setRank(request, response) {
     try {
-      if (this.app.minecraft.bot?.player) {
-        this.app.minecraft.bot.chat(`/guild setrank ${request.body.username} ${request.body.rank}`)
-
-        return response.status(200).json({
-          success: true
-        })
-      }
-
-      return response.status(409).json({
-        success: false,
-        reason: 'Minecraft client is unavailable at this time'
-      })
+      return this.sendMinecraftChat(response, `/guild setrank ${request.body.username} ${request.body.rank}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An internal server error occurred'
-      })
+      return this.internalError(response)
     }
   }
   //yonko made this, its probably shit
@@ -433,17 +263,10 @@ class ExpressManager {
 
   command(request, response) {
     try {
-      this.app.minecraft.bot.chat(`${request.body.message}`)
-      return response.status(200).json({
-        success: true,
-      })
+      return this.sendMinecraftChat(response, `${request.body.message}`)
     } catch (error) {
       this.app.log.error(error)
-
-      return response.status(500).json({
-        success: false,
-        reason: 'An error occurred while processing the request.'
-      })
+      return this.internalError(response, 'An error occurred while processing the request.')
     }
   }
 }

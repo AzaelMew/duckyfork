@@ -8,6 +8,20 @@ function makeResponse() {
   };
 }
 
+function makeApp({ online = true } = {}) {
+  return {
+    log: {
+      error: jest.fn(),
+    },
+    minecraft: {
+      bot: {
+        player: online ? {} : null,
+        chat: jest.fn(),
+      },
+    },
+  };
+}
+
 describe("ExpressManager authentication", () => {
   beforeEach(() => {
     config.web.token = "test-token";
@@ -75,5 +89,47 @@ describe("ExpressManager raw command guard", () => {
 
     expect(next).toHaveBeenCalledTimes(1);
     expect(response.status).not.toHaveBeenCalled();
+  });
+
+  it("continues after valid mute request bodies", () => {
+    const manager = new ExpressManager({});
+    const request = { path: "/api/mute", body: { username: "Azael", duration: "1h" } };
+    const response = makeResponse();
+    const next = jest.fn();
+
+    manager.validateBody(request, response, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(response.status).not.toHaveBeenCalled();
+  });
+});
+
+
+describe("ExpressManager route helpers", () => {
+  it("sends Minecraft chat commands and returns success when the bot is online", () => {
+    const app = makeApp();
+    const manager = new ExpressManager(app);
+    const response = makeResponse();
+
+    manager.kick({ body: { username: "Azael" } }, response);
+
+    expect(app.minecraft.bot.chat).toHaveBeenCalledWith("/guild kick Azael No reason specified");
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith({ success: true });
+  });
+
+  it("returns conflict when a route needs Minecraft but the bot is offline", () => {
+    const app = makeApp({ online: false });
+    const manager = new ExpressManager(app);
+    const response = makeResponse();
+
+    manager.invite({ body: { username: "Azael" } }, response);
+
+    expect(app.minecraft.bot.chat).not.toHaveBeenCalled();
+    expect(response.status).toHaveBeenCalledWith(409);
+    expect(response.json).toHaveBeenCalledWith({
+      success: false,
+      reason: "Minecraft client is unavailable at this time",
+    });
   });
 });
