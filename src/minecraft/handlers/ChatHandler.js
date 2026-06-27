@@ -16,6 +16,7 @@ const fs = require('fs');
 const { getItemLore } = require("./loreRenderer.js");
 const { encode: stufEncode, decode: stufDecode } = require("./stufCodec.js");
 const chatParsing = require("./chatParsing.js");
+const predicates = require("./messagePredicates.js");
 
 let retsu = "";
 
@@ -691,148 +692,114 @@ class StateHandler extends eventHandler {
   }
 
   isMessageFromBot(username) {
-    return bot.username === username;
+    return predicates.isMessageFromBot(username);
   }
 
   isAlreadyBlacklistedMessage(message) {
-    return (
-      message.includes(`You've already ignored that player! /ignore remove Player to unignore them!`) &&
-      !message.includes(":")
-    );
+    return predicates.isAlreadyBlacklistedMessage(message);
   }
   isBlacklistRemovedMessage(message) {
-    return message.startsWith("Removed") && message.includes("from your ignore list.") && !message.includes(":");
+    return predicates.isBlacklistRemovedMessage(message);
   }
 
   isBlacklistMessage(message) {
-    return message.startsWith("Added") && message.includes("to your ignore list.") && !message.includes(":");
+    return predicates.isBlacklistMessage(message);
   }
 
   isGuildMessage(message) {
-    return message.startsWith("Guild >") && message.includes(":");
+    return predicates.isGuildMessage(message);
   }
 
   isOfficerMessage(message) {
-    return message.startsWith("Officer >") && message.includes(":");
+    return predicates.isOfficerMessage(message);
   }
 
   isGuildQuestCompletion(message) {
-    return message.includes("GUILD QUEST TIER ") && message.includes("COMPLETED") && !message.includes(":");
+    return predicates.isGuildQuestCompletion(message);
   }
 
   isLoginMessage(message) {
-    return message.startsWith("Guild >") && message.endsWith("joined.") && !message.includes(":");
+    return predicates.isLoginMessage(message);
   }
 
   isLogoutMessage(message) {
-    return message.startsWith("Guild >") && message.endsWith("left.") && !message.includes(":");
+    return predicates.isLogoutMessage(message);
   }
 
   isJoinMessage(message) {
-    return message.includes("joined the guild!") && !message.includes(":");
+    return predicates.isJoinMessage(message);
   }
 
   isLeaveMessage(message) {
-    return message.includes("left the guild!") && !message.includes(":");
+    return predicates.isLeaveMessage(message);
   }
 
   isKickMessage(message) {
-    return message.includes("was kicked from the guild by") && !message.includes(":");
+    return predicates.isKickMessage(message);
   }
 
   isPartyMessage(message) {
-    return message.includes("has invited you to join their party!") && !message.includes(":");
+    return predicates.isPartyMessage(message);
   }
 
   isPromotionMessage(message) {
-    return message.includes("was promoted from") && !message.includes(":");
+    return predicates.isPromotionMessage(message);
   }
 
   isDemotionMessage(message) {
-    return message.includes("was demoted from") && !message.includes(":");
+    return predicates.isDemotionMessage(message);
   }
 
   isRequestMessage(message) {
-    return message.includes("has requested to join the Guild!");
+    return predicates.isRequestMessage(message);
   }
 
   isBlockedMessage(message) {
-    return message.includes("We blocked your comment") && !message.includes(":");
+    return predicates.isBlockedMessage(message);
   }
 
   isRepeatMessage(message) {
-    return message == "You cannot say the same message twice!";
+    return predicates.isRepeatMessage(message);
   }
 
   isNoPermission(message) {
-    return (
-      (message.includes("You must be the Guild Master to use that command!") ||
-        message.includes("You do not have permission to use this command!") ||
-        message.includes(
-          "I'm sorry, but you do not have permission to perform this command. Please contact the server administrators if you believe that this is in error.",
-        ) ||
-        message.includes("You cannot mute a guild member with a higher guild rank!") ||
-        message.includes("You cannot kick this player!") ||
-        message.includes("You can only promote up to your own rank!") ||
-        message.includes("You cannot mute yourself from the guild!") ||
-        message.includes("is the guild master so can't be demoted!") ||
-        message.includes("is the guild master so can't be promoted anymore!") ||
-        message.includes("You do not have permission to kick people from the guild!")) &&
-      !message.includes(":")
-    );
+    return predicates.isNoPermission(message);
   }
 
   isIncorrectUsage(message) {
-    return message.includes("Invalid usage!") && !message.includes(":");
+    return predicates.isIncorrectUsage(message);
   }
 
   isSoopyMessage(message) {
-    const regex = /<ItemSharing:(\d+)>/g;
-    if (regex.test(message)) {
-      return message;
-    }
+    return predicates.isSoopyMessage(message);
   }
 
   isOnlineInvite(message) {
-    return (
-      message.includes("You invited") &&
-      message.includes("to your guild. They have 5 minutes to accept.") &&
-      !message.includes(":")
-    );
+    return predicates.isOnlineInvite(message);
   }
 
   isOfflineInvite(message) {
-    return (
-      message.includes("You sent an offline invite to") &&
-      message.includes("They will have 5 minutes to accept once they come online!") &&
-      !message.includes(":")
-    );
+    return predicates.isOfflineInvite(message);
   }
 
   isFailedInvite(message) {
-    return (
-      (message.includes("is already in another guild!") ||
-        message.includes("You cannot invite this player to your guild!") ||
-        (message.includes("You've already invited") && message.includes("to your guild! Wait for them to accept!")) ||
-        message.includes("is already in your guild!")) &&
-      !message.includes(":")
-    );
+    return predicates.isFailedInvite(message);
   }
 
   isUserMuteMessage(message) {
-    return message.includes("has muted") && message.includes("for") && !message.includes(":");
+    return predicates.isUserMuteMessage(message);
   }
 
   isUserUnmuteMessage(message) {
-    return message.includes("has unmuted") && !message.includes(":");
+    return predicates.isUserUnmuteMessage(message);
   }
 
   isCannotMuteMoreThanOneMonth(message) {
-    return message.includes("You cannot mute someone for more than one month") && !message.includes(":");
+    return predicates.isCannotMuteMoreThanOneMonth(message);
   }
 
   isGuildMuteMessage(message) {
-    return message.includes("has muted the guild chat for") && !message.includes(":");
+    return predicates.isGuildMuteMessage(message);
   }
   isLogMessage(message) {
     const regex = /^[A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2} [A-Z]{3}:/gm;    
@@ -844,88 +811,52 @@ class StateHandler extends eventHandler {
     }
   }
   isGuildUnmuteMessage(message) {
-    return message.includes("has unmuted the guild chat!") && !message.includes(":");
+    return predicates.isGuildUnmuteMessage(message);
   }
 
   isSetrankFail(message) {
-    return message.includes("I couldn't find a rank by the name of ") && !message.includes(":");
+    return predicates.isSetrankFail(message);
   }
 
   isAlreadyMuted(message) {
-    return message.includes("This player is already muted!") && !message.includes(":");
+    return predicates.isAlreadyMuted(message);
   }
 
   isNotInGuild(message) {
-    return message.includes(" is not in your guild!") && !message.includes(":");
+    return predicates.isNotInGuild(message);
   }
 
   isLowestRank(message) {
-    return message.includes("is already the lowest rank you've created!") && !message.includes(":");
+    return predicates.isLowestRank(message);
   }
 
   isAlreadyHasRank(message) {
-    return message.includes("They already have that rank!") && !message.includes(":");
+    return predicates.isAlreadyHasRank(message);
   }
 
   isLobbyJoinMessage(message) {
-    return (message.endsWith(" the lobby!") || message.endsWith(" the lobby! <<<")) && message.includes("[MVP+");
+    return predicates.isLobbyJoinMessage(message);
   }
 
   isTooFast(message) {
-    return message.includes("You are sending commands too fast! Please slow down.") && !message.includes(":");
+    return predicates.isTooFast(message);
   }
 
   isMuted(message) {
-    return message.includes("Your mute will expire in") && !message.includes(":");
+    return predicates.isMuted(message);
   }
 
   isPlayerNotFound(message) {
-    return message.startsWith(`Can't find a player by the name of`);
+    return predicates.isPlayerNotFound(message);
   }
 
   isGuildLevelUpMessage(message) {
-    return message.includes("The guild has reached Level") && !message.includes(":");
+    return predicates.isGuildLevelUpMessage(message);
   }
 
   minecraftChatColorToHex(color) {
-    switch (color) {
-      case "0":
-        return "#000000";
-      case "1":
-        return "#0000AA";
-      case "2":
-        return "#00AA00";
-      case "3":
-        return "#00AAAA";
-      case "4":
-        return "#AA0000";
-      case "5":
-        return "#AA00AA";
-      case "6":
-        return "#FFAA00";
-      case "7":
-        return "#AAAAAA";
-      case "8":
-        return "#555555";
-      case "9":
-        return "#5555FF";
-      case "a":
-        return "#55FF55";
-      case "b":
-        return "#55FFFF";
-      case "c":
-        return "#FF5555";
-      case "d":
-        return "#FF55FF";
-      case "e":
-        return "#FFFF55";
-      case "f":
-        return "#FFFFFF";
-      default:
-        return "#FFFFFF";
-    }
+    return predicates.minecraftChatColorToHex(color);
   }
-
   async updateUser(player) {
     try {
       if (isUuid(player) === false) {
