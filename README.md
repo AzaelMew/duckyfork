@@ -280,6 +280,17 @@ The joinMessage is ability to toggle join and leave message being sent to the di
 
 The autoLimbo is ability to toggle if the bot is sent to Limbo or stays in public lobbies.
 
+### Bridge Relay
+
+The optional `bridgeRelay` section can forward officer-chat messages to another bridge API. It is disabled by default.
+
+- `enabled` must be `true` before any relay request is sent.
+- `url` is the target API endpoint, for example `https://example.com/api/message`.
+- `token` is sent in the `Authorization` header. Do not put this token in a URL or commit a real value.
+- `guild` is the guild label sent in the relay payload.
+
+If `enabled`, `url`, or `token` are missing, relay requests are skipped.
+
 ### Commands
 
 `< >` = Required arguments, `[ ]` = Optional arguments
@@ -351,6 +362,10 @@ The enabled option determines whether the web server is enabled. By default, thi
 The port option is the port the web server will listen on. By default, this is set to 1439.
 
 The token option is the token required to access the web server.
+
+HTTP API clients must send the token in the `Authorization` header. Query-string tokens such as `?key=...` are rejected because URLs are commonly logged by proxies, terminals, and hosting platforms.
+
+The `allowRawCommands` option controls dangerous raw Minecraft command endpoints such as `/api/command` and `/api/override`. It defaults to `false`; leave it disabled unless the API is private, protected, and you explicitly need remote raw-command execution.
 
 The web server also supports WebSocket connections for third-party applications to listen to chat messages. This is achieved by connecting to the `/chat` endpoint. Through this endpoint, clients can receive real-time updates on messages sent in the chat.
 
