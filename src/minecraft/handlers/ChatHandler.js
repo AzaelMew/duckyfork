@@ -15,6 +15,7 @@ const { readFileSync } = require("fs");
 const fs = require('fs');
 const { getItemLore } = require("./loreRenderer.js");
 const { encode: stufEncode, decode: stufDecode } = require("./stufCodec.js");
+const chatParsing = require("./chatParsing.js");
 
 let retsu = "";
 
@@ -674,61 +675,19 @@ class StateHandler extends eventHandler {
   }
 
   isDiscordMessage(message) {
-    if(message.includes("<ItemSharing")){
-      return false;
-    }
-    const isDiscordMessage = /^(?<username>(?!https?:\/\/)[^\s»:>]+)\s*[»:>]\s*(?<message>.*)/;
-
-    const match = message.match(isDiscordMessage);
-    if (match && ["Party", "Guild", "Officer"].includes(match.groups.username)) {
-      return false;
-    }
-
-    return isDiscordMessage.test(message);
+    return chatParsing.isDiscordMessage(message);
   }
 
   isCommand(message) {
-    const regex = new RegExp(`^(?<prefix>[${config.minecraft.bot.prefix}-])(?<command>\\S+)(?:\\s+(?<args>.+))?\\s*$`);
-
-    if (regex.test(message) === false) {
-      const getMessage = /^(?<username>(?!https?:\/\/)[^\s»:>]+)\s*[»:>]\s*(?<message>.*)/;
-
-      const match = message.match(getMessage);
-      if (match === null || match.groups.message === undefined) {
-        return false;
-      }
-
-      return regex.test(match.groups.message);
-    }
-
-    return regex.test(message);
+    return chatParsing.isCommand(message, config.minecraft.bot.prefix);
   }
 
   getCommandData(message) {
-    const regex = /^(?<player>[^\s»:>\s]+(?:\s+[^\s»:>\s]+)*)\s*[»:>\s]\s*(?<command>.*)/;
-
-    const match = message.match(regex);
-    if (match === null) {
-      return {};
-    }
-
-    return match.groups;
+    return chatParsing.getCommandData(message);
   }
 
   getRankColor(message) {
-    const regex = /§\w*\[(\w*[a-zA-Z0-9]+§?\w*(?:\+{0,2})?§?\w*)\] /g;
-
-    const match = message.match(regex);
-    if (match) {
-      const color = match[0]
-        .match(/§(\w)/g)
-        .filter((value, index, self) => self.indexOf(value) === index)
-        .at(-1);
-
-      return color.slice(1);
-    }
-
-    return "7";
+    return chatParsing.getRankColor(message);
   }
 
   isMessageFromBot(username) {
