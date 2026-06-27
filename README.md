@@ -246,6 +246,10 @@ The `commandRole` is the ID of any role on the server , any user with the role w
 
 The `users` is a list of user IDs which are allowed to run all the Discord commands, this is an alternative to the `commandRole` option.
 
+The `prefix` option controls the legacy Discord prefix command prefix. It defaults to `!`.
+
+The `oldCommandsEnabled` option controls whether files in `src/discord/oldcommands` are loaded. It defaults to `true` for backward compatibility. Set it to `false` if you only want slash commands and want to avoid loading the legacy prefix command system.
+
 ### Other
 
 The `messageMode` can either be `bot`, `webhook` or `minecraft`. This selects how the messages should be displayed when sent from Minecraft to Discord. If webhook mode is selected the bot requires the `Manage Webhooks` permission in the channel it's running in. The bot always requires the `Send Messages` and `View Channel` permissions in the channel you're using it in.

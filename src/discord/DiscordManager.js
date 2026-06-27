@@ -18,8 +18,8 @@ class DiscordManager extends CommunicationBridge {
     this.app = app;
 
     this.stateHandler = new StateHandler(this);
-    this.messageHandler = new MessageHandler(this, new CommandHandler(this))
     this.commandHandler = new CommandHandler(this);
+    this.messageHandler = new MessageHandler(this, this.commandHandler)
   }
 
   connect() {

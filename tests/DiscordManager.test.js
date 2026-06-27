@@ -28,6 +28,8 @@ describe("DiscordManager officer bridge relay", () => {
     config.minecraft.guild = { name: "fallback-guild" };
 
     const DiscordManager = require("../src/discord/DiscordManager.js");
+    const CommandHandler = require("../src/discord/CommandHandler.js");
+    const MessageHandler = require("../src/discord/handlers/MessageHandler.js");
     const manager = new DiscordManager({
       minecraft: {
         bot: {
@@ -36,8 +38,16 @@ describe("DiscordManager officer bridge relay", () => {
       },
     });
 
-    return { axios, manager };
+    return { axios, CommandHandler, manager, MessageHandler };
   }
+
+  it("constructs one CommandHandler and shares it with MessageHandler", () => {
+    const { CommandHandler, manager, MessageHandler } = loadManagerWithRelay({ enabled: false });
+
+    expect(CommandHandler).toHaveBeenCalledTimes(1);
+    expect(manager.commandHandler).toBe(CommandHandler.mock.instances[0]);
+    expect(MessageHandler).toHaveBeenCalledWith(manager, manager.commandHandler);
+  });
 
   it("does not post when bridge relay is disabled", async () => {
     const { axios, manager } = loadManagerWithRelay({

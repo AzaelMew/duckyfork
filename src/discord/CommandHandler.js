@@ -32,68 +32,69 @@ class CommandHandler {
       .catch(console.error);
 
 
-    this.prefix = config.discord.commands.prefix
+    this.prefix = config.discord.commands.prefix || "!"
     this.oldcommands = new Collection()
-    const oldcommandFiles = fs.readdirSync('./src/discord/oldcommands').filter(file => file.endsWith('.js'))
-    for (const file of oldcommandFiles) {
-      const oldcommand = new (require(`./oldcommands/${file}`))(discord)
-      this.oldcommands.set(oldcommand.name, oldcommand)
+
+    if (config.discord.commands.oldCommandsEnabled !== false) {
+      const oldcommandFiles = fs.readdirSync('./src/discord/oldcommands').filter(file => file.endsWith('.js'))
+      for (const file of oldcommandFiles) {
+        const oldcommand = new (require(`./oldcommands/${file}`))(discord)
+        this.oldcommands.set(oldcommand.name, oldcommand)
+      }
     }
   }
 
   handle(message) {
-
     if (!message.content.startsWith(this.prefix)) {
       return false
     }
 
-    const args = message.content.slice(this.prefix.length).trim().split(/ +/)
-    const commandName = args.shift().toLowerCase()
-
-    const command = this.oldcommands.get(commandName)
-      || this.oldcommands.find(cmd => cmd.aliases && cmd.aliases.includes(commandName))
+    const command = this.getLegacyCommand(message.content)
 
     if (!command) {
       return false
     }
+
+    if (!this.hasPermission(command, message.member)) {
+      return this.sendError(message, `You don't have permission to do that.`)
+    }
+
+    Logger.webMessage(`[${command.name}] ${message.content}`)
+    command.onCommand(message)
+    return true
+  }
+
+  getLegacyCommand(content) {
+    const args = content.slice(this.prefix.length).trim().split(/ +/)
+    const commandName = args.shift().toLowerCase()
+
+    return this.oldcommands.get(commandName)
+      || this.oldcommands.find(cmd => cmd.aliases && cmd.aliases.includes(commandName))
+  }
+
+  hasPermission(command, member) {
     if (command.permission == "all") {
-      Logger.webMessage(`[${command.name}] ${message.content}`)
-      command.onCommand(message)
+      return true
     }
-    else if (command.permission == "commander") {
-      if (!this.isCommander(message.member)) {
-        return message.channel.send({
-          embeds: [{
-            description: `You don't have permission to do that.`,
-            color: 0xDC143C
-          }]
-        })
-      } else {
-        Logger.webMessage(`[${command.name}] ${message.content}`)
-        command.onCommand(message)
-      }
+
+    if (command.permission == "commander") {
+      return this.isCommander(member)
     }
-    else if (command.permission == "mod") {
-      if (!this.isMod(message.member)) {
-        return message.channel.send({
-          embeds: [{
-            description: `You don't have permission to do that.`,
-            color: 0xDC143C
-          }]
-        })
-      } else {
-        Logger.webMessage(`[${command.name}] ${message.content}`)
-        command.onCommand(message)
-      }
+
+    if (command.permission == "mod") {
+      return this.isMod(member)
     }
-    else {
-      return message.channel.send({
-        embeds: [{
-          description: `Error, yell at Aza.`,
-          color: 0xDC143C
-        }]
-      })
-    }
+
+    return false
+  }
+
+  sendError(message, description) {
+    return message.channel.send({
+      embeds: [{
+        description,
+        color: 0xDC143C
+      }]
+    })
   }
 
   isCommander(member) {

@@ -86,6 +86,8 @@
       "allowedBots": ["BOT_USER_ID"]
     },
     "commands": {
+      "prefix": "!",
+      "oldCommandsEnabled": true,
       "checkPerms": true,
       "commandRole": "COMMAND_ROLE_ID",
       "blacklistRoles": ["BLACKLIST_ROLE_ID"],
