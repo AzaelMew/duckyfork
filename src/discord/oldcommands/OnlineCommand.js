@@ -1,4 +1,4 @@
-const DiscordCommand = require('../../contracts/DiscordCommand')
+const DiscordCommand = require('../../contracts/DiscordCommand.js')
 const { Embed } = require("../../contracts/embedHandler.js");
 
 class GuildList extends DiscordCommand {

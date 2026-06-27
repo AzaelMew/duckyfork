@@ -68,7 +68,6 @@ async function getNetworthFromUUID(name) {
     const bank = networth?.bank ?? 0
     const bankP = networth?.personalBank ?? 0
 
-    let ret
     const armor = networth?.types?.armor?.total ?? 0
     const wardrobe = networth?.types?.wardrobe?.total ?? 0
     const inventory = networth?.types?.inventory?.total ?? 0
@@ -80,10 +79,8 @@ async function getNetworthFromUUID(name) {
     const museuma = networth?.types?.museum?.total ?? 0
     const sacks = networth?.types?.sacks?.total ?? 0
 
-    let storageec
-
-    storageec = ec + storage
-    ret = "˚**Total**:\n➣ $" + mainNum(total) + "¨ **Purse:**\n➣ $" + numberWithCommas(purse) + "¨ **Bank:**\n➣ $" + numberWithCommas(bank) + "/" + numberWithCommas(bankP) + "¨ **Armor:**\n➣ $" + numberWithCommas(armor) + "¨ **Equipment:**\n➣ $" + numberWithCommas(equ) + "¨ **Wardrobe:**\n➣ $" + numberWithCommas(wardrobe) + "¨ **Inventory:**\n➣ $" + numberWithCommas(inventory) + "¨ **Storage:**\n➣ $" + numberWithCommas(storageec) + "¨ **Pets:**\n➣ $" + numberWithCommas(pets) + "¨ **Talis:**\n➣ $" + numberWithCommas(acc) + "¨ **Museum:**\n➣ $" + numberWithCommas(museuma) + "¨ **Sacks:**\n➣ $" + numberWithCommas(sacks)
+    const storageec = ec + storage
+    const ret = "˚**Total**:\n➣ $" + mainNum(total) + "¨ **Purse:**\n➣ $" + numberWithCommas(purse) + "¨ **Bank:**\n➣ $" + numberWithCommas(bank) + "/" + numberWithCommas(bankP) + "¨ **Armor:**\n➣ $" + numberWithCommas(armor) + "¨ **Equipment:**\n➣ $" + numberWithCommas(equ) + "¨ **Wardrobe:**\n➣ $" + numberWithCommas(wardrobe) + "¨ **Inventory:**\n➣ $" + numberWithCommas(inventory) + "¨ **Storage:**\n➣ $" + numberWithCommas(storageec) + "¨ **Pets:**\n➣ $" + numberWithCommas(pets) + "¨ **Talis:**\n➣ $" + numberWithCommas(acc) + "¨ **Museum:**\n➣ $" + numberWithCommas(museuma) + "¨ **Sacks:**\n➣ $" + numberWithCommas(sacks)
     return ret
   } catch (error) {
     return error

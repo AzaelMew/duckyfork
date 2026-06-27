@@ -1,4 +1,4 @@
-const minecraftCommand = require('../../contracts/minecraftCommand');
+const minecraftCommand = require('../../contracts/minecraftCommand.js');
 const axios = require('axios');
 const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
 

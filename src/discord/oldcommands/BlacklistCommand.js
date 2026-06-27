@@ -1,5 +1,5 @@
 const axios = require("axios");
-const DiscordCommand = require('../../contracts/DiscordCommand')
+const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const fs = require('fs');
 

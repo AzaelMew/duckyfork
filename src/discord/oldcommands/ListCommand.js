@@ -1,5 +1,5 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/HypixelDiscordChatBridgeError.js");
-const DiscordCommand = require('../../contracts/DiscordCommand')
+const DiscordCommand = require('../../contracts/DiscordCommand.js')
 const { Embed } = require("../../contracts/embedHandler.js");
 
 const executeCommand = async (bot) => {

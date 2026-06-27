@@ -1,4 +1,4 @@
-const DiscordCommand = require('../../contracts/DiscordCommand')
+const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const config = require("../../../config.json");
 const axios = require("axios");
@@ -32,8 +32,7 @@ async function getGMemberFromUUID(uuid) {
       return ret
     }
     else {
-      let targetUUID
-      targetUUID = uuid
+      const targetUUID = uuid
       for (let i = 0; i < data.guild.members.length; i++) {
         if (data.guild.members[i].uuid == targetUUID) {
           const rank = data.guild.members[i].rank

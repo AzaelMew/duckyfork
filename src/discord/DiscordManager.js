@@ -279,19 +279,36 @@ class DiscordManager extends CommunicationBridge {
     })
   }
 
+  async relayOfficerBridge({ username, message, guildRank }) {
+    const relayConfig = config.discord.bridgeRelay;
+
+    if (relayConfig?.enabled !== true || !relayConfig.url || !relayConfig.token) {
+      return;
+    }
+
+    if (username === this.app.minecraft.bot.username) {
+      return;
+    }
+
+    await axios.post(relayConfig.url, {
+      author: username,
+      guild: relayConfig.guild || config.minecraft.guild?.name || "guild",
+      message,
+      type: "Officer",
+      guildRank,
+    }, {
+      headers: {
+        Authorization: relayConfig.token,
+      },
+    });
+  }
+
   async onOfficerBroadcast({ username, message, guildRank }) {
     switch (this.app.config.discord.messageMode.toLowerCase()) {
       case 'bot': {
         const channel = await this.stateHandler.getChannel("officer");
 
-        //sends to other bridge
-        if (username !== this.app.minecraft.bot.username) {
-          axios.post('http://192.168.0.6:3001/api/message', { author: username, guild: "aria", message: message, type: "Officer", guildRank: guildRank }, {
-            headers: {
-              Authorization: "yonkowashere"
-            }
-          })
-        }
+        await this.relayOfficerBridge({ username, message, guildRank });
 
         channel.send({
           embeds: [{

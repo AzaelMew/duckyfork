@@ -98,6 +98,12 @@
       "filterWords": ["dox", "doxx", "doxed", "doxxed", "doxing", "doxxing", "doxes", "doxxes"],
       "joinMessage": true,
       "autoLimbo": false
+    },
+    "bridgeRelay": {
+      "enabled": false,
+      "url": "https://example.com/api/message",
+      "token": "BRIDGE_RELAY_TOKEN",
+      "guild": "GUILD_NAME"
     }
   },
   "web": {

@@ -1,6 +1,7 @@
 const nbt = require("prismarine-nbt");
 const moment = require("moment");
 const util = require("util");
+const makeid = require("./util/makeid.js");
 
 const parseNbt = util.promisify(nbt.parse);
 
@@ -57,13 +58,7 @@ function numberWithCommas(x) {
 }
 
 function generateID(length) {
-  let result = "";
-  const characters = "abcde0123456789",
-    charactersLength = characters.length;
-  for (var i = 0; i < length; i++) {
-    result += characters.charAt(Math.floor(Math.random() * charactersLength));
-  }
-  return result;
+  return makeid(length, "abcde0123456789");
 }
 
 function getRarityColor(rarity) {

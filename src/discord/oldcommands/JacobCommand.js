@@ -1,4 +1,4 @@
-const DiscordCommand = require('../../contracts/DiscordCommand')
+const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const axios = require("axios");
 function convertSecondsToMinutesAndSeconds(milliseconds) {

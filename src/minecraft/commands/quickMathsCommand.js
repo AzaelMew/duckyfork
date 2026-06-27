@@ -2,6 +2,20 @@ const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const config = require("../../../config.json");
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function calculateAnswer(leftOperand, operator, rightOperand) {
+  switch (operator) {
+    case "+":
+      return leftOperand + rightOperand;
+    case "-":
+      return leftOperand - rightOperand;
+    case "*":
+      return leftOperand * rightOperand;
+    default:
+      throw new Error(`Unsupported operator: ${operator}`);
+  }
+}
+
 const getAnswer = (message) => {
   if (message.includes(config.minecraft.bot.messageFormat)) {
     return message.split(config.minecraft.bot.messageFormat)[1].trim();
@@ -11,15 +25,17 @@ const getAnswer = (message) => {
 };
 function stripCurl(input) {
   const regex = /\{[^}]*\}$/;
-  return input.replace(regex, '');
+  return input.replace(regex, "");
 }
+
 function extractIGN(inputString) {
   // Match the pattern with optional [rank] section
   const match = inputString.match(/^(?:\[.*?\] )?(.*?) \[.*?\]$/);
-  
+
   // Return the captured group or null if no match
   return match ? match[1] : null;
 }
+
 class QuickMathsCommand extends minecraftCommand {
   constructor(minecraft) {
     super(minecraft);
@@ -37,7 +53,7 @@ class QuickMathsCommand extends minecraftCommand {
       const operator = operators[Math.floor(Math.random() * operators.length)];
 
       const equation = `${operands[0]} ${operator} ${operands[1]}`;
-      const answer = eval(operands.join(operator));
+      const answer = calculateAnswer(operands[0], operator, operands[1]);
       const headStart = 250;
 
       this.send(`/gc [QUICKMATHS] What is ${equation}?`);
@@ -47,12 +63,12 @@ class QuickMathsCommand extends minecraftCommand {
       let answered = false;
 
       const listener = (username, message) => {
-        console.log(message)
-        message = stripCurl(message.replace("[VIP] TempestBridge [Elder]: ",""))
+        console.log(message);
+        message = stripCurl(message.replace("[VIP] TempestBridge [Elder]: ", ""));
         if (getAnswer(message).split(" ")[0] !== answer.toString()) {
           return;
         }
-        
+
         answered = true;
         this.send(`/gc ${extractIGN(message.split(": ")[0])} Correct! It took you ${(Date.now() - startTime).toLocaleString()}ms`);
         bot.removeListener("chat", listener);

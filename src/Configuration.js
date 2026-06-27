@@ -1,4 +1,4 @@
-const Logger = require("./Logger");
+const Logger = require("./Logger.js");
 const fs = require("fs");
 
 const exampleConfig = JSON.parse(fs.readFileSync("config.example.json"));

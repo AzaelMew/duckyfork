@@ -16,9 +16,8 @@ async function math(message){
       ret = "Error"
     }
     let ret1
-    let ret2
+    const ret2 = ret.toString().split(".")[1]
     ret1 = ret.toString().split(".")[0]
-    ret2 = ret.toString().split(".")[1]
     ret1 = ret1.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     if(ret2 != undefined){
       ret=ret1+"."+ret2
