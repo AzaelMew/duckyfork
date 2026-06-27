@@ -47,7 +47,7 @@ async function getSlayerFromUUID(name){
     return stats
 }
 catch (error) {
-  let e = error.message
+  const e = error.message
   if(e.includes("status code 500")){
     return "is an Invalid Username"
   }

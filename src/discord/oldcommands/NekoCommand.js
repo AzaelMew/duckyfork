@@ -17,7 +17,6 @@ class NekoCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    const args = this.getArgs(message)
 
     getNeko().then(neko => {
         message.channel.send({

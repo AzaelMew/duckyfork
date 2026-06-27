@@ -13,8 +13,6 @@ class STFUCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    const args = this.getArgs(message);
-
     const filePath = path.resolve(__dirname, '../../assets/hands.png'); // Adjust the path as necessary
 
     // Check if the file exists

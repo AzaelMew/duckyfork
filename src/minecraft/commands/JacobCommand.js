@@ -39,7 +39,7 @@ async function getJacobs() {
 }
 async function getJacobsSpecific(crop) {
     const { data } = await axios.get("https://dawjaw.net/jacobs")
-    for (jEvent of data) {
+    for (const jEvent of data) {
         const currentTime = Date.now();
         const eventTime = jEvent['time'] * 1000;
         if (currentTime < eventTime && jEvent['crops'].includes(crop)) {

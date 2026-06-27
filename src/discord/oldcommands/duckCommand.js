@@ -2,7 +2,7 @@ const DiscordCommand = require('../../contracts/DiscordCommand');
 const axios = require('axios');
 const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
 
-const uploader = new ImgurAnonymousUploader("318214bc4f4717f");
+const uploader = new ImgurAnonymousUploader(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
 
 
 
@@ -36,29 +36,6 @@ async function imgurID(url) {
         console.error("imgurID Failed", error.message);
         return null; // or handle error appropriately
     }
-}
-function charInc(str, int) {
-  const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let incrementedStr = '';
-  for (let i = 0; i < str.length; i++) {
-    const char = str[i];
-    const index = charSet.indexOf(char);
-
-    if (index == -1) {
-      incrementedStr += char;
-    } else {
-      let offset = index + int
-      while(offset >= charSet.length){
-        offset -= charSet.length
-      }
-      while(offset < 0){
-        offset += charSet.length
-      }
-      const nextChar = charSet[offset];
-      incrementedStr += nextChar;
-    }
-  }
-  return incrementedStr;
 }
 async function getCatPic() {
     try {

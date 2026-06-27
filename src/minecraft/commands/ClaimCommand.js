@@ -1,6 +1,5 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const axios = require("axios");
-const fs = require('fs');
 
 let rank
 
@@ -49,12 +48,10 @@ async function getStatsFromUUID(name, profile) {
             rank = "leg"
             return rank
         }
-        let champion
         else if (newlvl >= champion) {
             rank = "champ"
             return rank
         }
-        let knight
         else if (newlvl >= knight) {
             rank = "vet"
             return rank

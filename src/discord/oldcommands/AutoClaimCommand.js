@@ -2,7 +2,6 @@ const DiscordCommand = require('../../contracts/DiscordCommand')
 
 const config = require("../../../config.json");
 const axios = require("axios");
-const fs = require('fs');
 
 
 let ini = []
@@ -41,12 +40,7 @@ async function getGMemberFromUUID(uuid, message) {
       return ret
     }
     else {
-      let targetUUID
-      _targetUUID = uuid
       ini = []
-      adv = []
-      vet = []
-      champ = []
       for (let i = 0; i < data.guild.members.length + 1; i++) {
         await new Promise(resolve => setTimeout(resolve, 250));
         if (i <= data.guild.members.length - 1) {
@@ -76,7 +70,7 @@ async function getGMemberFromUUID(uuid, message) {
     }
   }
   catch (error) {
-    let e = error.message
+    const e = error.message
     if (e.includes("status code 500")) {
       return "Error has occured"
     }

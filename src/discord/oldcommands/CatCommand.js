@@ -51,7 +51,6 @@ class CatCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    const args = this.getArgs(message)
 
     getNeko().then(neko => {
       if(neko == "Please wait 5 seconds before running this command again"){

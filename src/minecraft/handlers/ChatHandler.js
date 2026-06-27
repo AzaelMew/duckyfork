@@ -13,10 +13,8 @@ const config = require("../../../config.json");
 const Logger = require("../../Logger.js");
 const { readFileSync } = require("fs");
 const fs = require('fs');
-const { makeid } = require("../../contracts/util/makeid.js");
 const { getItemLore } = require("./loreRenderer.js");
 const { encode: stufEncode, decode: stufDecode } = require("./stufCodec.js");
-const MessageTypes = require("./messageTypes.js");
 
 let retsu = "";
 
@@ -344,9 +342,8 @@ class StateHandler extends eventHandler {
       });
     }
     if (this.isLogMessage(message)) {
-      mes = retsu;
+      const mes = retsu.replaceAll("_", "\\_");
       retsu = "";
-      mes = mes.replaceAll("_", "\\_");
       return this.minecraft.broadcastOfficerCommand({ message: mes, color: 0x47F049 })
     }
     if (this.isAlreadyBlacklistedMessage(message)) {
@@ -641,7 +638,7 @@ class StateHandler extends eventHandler {
   
       }
       if (this.isSoopyMessage(message)) {
-        const regex = /\<ItemSharing:(\d+)\>/g;
+        const regex = /<ItemSharing:(\d+)>/g;
         if (regex.test(message)) {
           const itemNumber = message.match(regex);
           const newmessage = message.replace(itemNumber, "")
@@ -831,7 +828,7 @@ class StateHandler extends eventHandler {
   }
 
   isSoopyMessage(message) {
-    const regex = /\<ItemSharing:(\d+)\>/g;
+    const regex = /<ItemSharing:(\d+)>/g;
     if (regex.test(message)) {
       return message;
     }

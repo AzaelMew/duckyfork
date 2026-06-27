@@ -26,19 +26,6 @@ module.exports = {
         })
         .join("");
 
-      const _minecraftCommands = fs
-        .readdirSync("./src/minecraft/commands")
-        .filter((file) => file.endsWith(".js"))
-        .map((file) => {
-          const command = new (require(`../../minecraft/commands/${file}`))();
-          const optionsString = command.options
-            ?.map(({ name, required }) => (required ? ` (${name})` : ` [${name}]`))
-            .join("");
-
-          return `- \`${command.name}${optionsString}\`\n`;
-        })
-        .join("");
-      
       const helpMenu = new EmbedBuilder()
         .setColor(0x0099ff)
         .setTitle("Hypixel Discord Chat Bridge Commands")

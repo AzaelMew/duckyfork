@@ -81,7 +81,7 @@ async function getGMemberFromUUID(uuid) {
 
           const total = expValue[0] + expValue[1] + expValue[2] + expValue[3] + expValue[4] + expValue[5] + expValue[6]
 
-          let ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
+          const ret = `Rank: ${rank}; Member since: ${joined};; EXP Gained this week:;- ${expTime0}: ${expValue0} EXP;- ${expTime1}: ${expValue1} EXP;- ${expTime2}: ${expValue2} EXP;- ${expTime3}: ${expValue3} EXP;- ${expTime4}: ${expValue4} EXP;- ${expTime5}: ${expValue5} EXP;- ${expTime6}: ${expValue6} EXP;; Total EXP: ${total} EXP`
           return ret
         }
 

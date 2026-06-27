@@ -12,7 +12,6 @@ class ChonkCommand extends DiscordCommand {
   }
 
   onCommand(message) {
-    const args = this.getArgs(message)
 
         message.channel.send({
           embeds: [{
