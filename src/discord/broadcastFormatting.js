@@ -117,6 +117,47 @@ function buildImageEmbed({ username, url, icon = minecraftAvatar(username), foot
   return embed;
 }
 
+function buildMultiImageEmbeds({ username, urls }) {
+  const [first, second, third, fourth] = urls;
+
+  return [
+    {
+      type: "rich",
+      url: "https://example.com/",
+      description: "",
+      color: BOT_EMBED_COLOR,
+      image: {
+        url: fourth,
+      },
+      author: {
+        name: username,
+        icon_url: minecraftAvatar(username),
+      },
+    },
+    {
+      url: "https://example.com/",
+      description: "",
+      image: {
+        url: third,
+      },
+    },
+    {
+      url: "https://example.com/",
+      description: "",
+      image: {
+        url: second,
+      },
+    },
+    {
+      url: "https://example.com/",
+      description: "",
+      image: {
+        url: first,
+      },
+    },
+  ];
+}
+
 function buildCommandEmbed({ username, message, icon }) {
   const embed = {
     description: message,
@@ -154,6 +195,7 @@ module.exports = {
   buildCommandEmbed,
   buildImageEmbed,
   buildMinecraftChatEmbed,
+  buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
   buildTextImageEmbed,

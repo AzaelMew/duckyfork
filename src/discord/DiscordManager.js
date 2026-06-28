@@ -14,6 +14,7 @@ const {
   buildCommandEmbed,
   buildImageEmbed,
   buildMinecraftChatEmbed,
+  buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
   buildTextImageEmbed,
@@ -223,46 +224,10 @@ class DiscordManager extends CommunicationBridge {
 
   async onImageBroadcast2({ username, url }) {
     const channel = await this.stateHandler.getChannel("Guild");
-    url = url.split(" | ")
-
+    const urls = url.split(" | ")
 
     channel.send({
-      embeds: [
-        {
-          "type": "rich",
-          "url": "https://example.com/",
-          "description": "",
-          "color": 0x2A2A2A,
-          "image": {
-            "url": url[3]
-          },
-          "author": {
-            "name": username,
-            "icon_url": 'https://www.mc-heads.net/avatar/' + username,
-          },
-        },
-        {
-          "url": "https://example.com/",
-          "description": "",
-          "image": {
-            "url": url[2]
-          }
-        },
-        {
-          "url": "https://example.com/",
-          "description": "",
-          "image": {
-            "url": url[1]
-          }
-        },
-        {
-          "url": "https://example.com/",
-          "description": "",
-          "image": {
-            "url": url[0]
-          }
-        },
-      ]
+      embeds: buildMultiImageEmbeds({ username, urls }),
     })
   }
 

@@ -2,6 +2,7 @@ const {
   buildCommandEmbed,
   buildImageEmbed,
   buildMinecraftChatEmbed,
+  buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
   buildTextImageEmbed,
@@ -78,6 +79,24 @@ describe("discord broadcast formatting", () => {
       footer: { text: "BOT" },
       author: { name: "Sky", icon_url: minecraftAvatar("Sky") },
     });
+  });
+
+  it("builds multi-image embeds in the legacy display order", () => {
+    const embeds = buildMultiImageEmbeds({
+      username: "Sky",
+      urls: ["one.png", "two.png", "three.png", "four.png"],
+    });
+
+    expect(embeds).toHaveLength(4);
+    expect(embeds[0]).toMatchObject({
+      type: "rich",
+      color: 0x2A2A2A,
+      image: { url: "four.png" },
+      author: { name: "Sky", icon_url: minecraftAvatar("Sky") },
+    });
+    expect(embeds[1]).toMatchObject({ image: { url: "three.png" } });
+    expect(embeds[2]).toMatchObject({ image: { url: "two.png" } });
+    expect(embeds[3]).toMatchObject({ image: { url: "one.png" } });
   });
 
   it("builds command and player toggle embeds", () => {
