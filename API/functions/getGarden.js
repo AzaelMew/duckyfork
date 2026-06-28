@@ -1,4 +1,3 @@
-/* eslint-disable no-throw-literal */
 const config = require("../../config.json");
 const axios = require("axios");
 
@@ -9,12 +8,12 @@ async function getGarden(profileID, uuid) {
     );
 
     if (data === undefined || data.success === false) {
-      throw "Request to Hypixel API failed. Please try again!";
+      throw new Error("Request to Hypixel API failed. Please try again!");
     }
 
     return { garden: data.garden };
-  } catch (e) {
-    throw new Error(e);
+  } catch (error) {
+    throw error instanceof Error ? error : new Error(String(error));
   }
 }
 

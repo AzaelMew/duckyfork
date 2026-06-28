@@ -1,4 +1,3 @@
-/* eslint-disable no-throw-literal */
 const config = require("../../config.json");
 const axios = require("axios");
 
@@ -9,23 +8,15 @@ async function getMuseum(profileID, uuid) {
     );
 
     if (data === undefined || data.success === false) {
-      throw "Request to Hypixel API failed. Please try again!";
-    }
-
-    if (data.members === null || Object.keys(data.members).length === 0) {
-      // throw "Profile doesn't have a museum.";
-    }
-
-    if (data.members[uuid] === undefined) {
-      // throw "Player doesn't have a museum.";
+      throw new Error("Request to Hypixel API failed. Please try again!");
     }
 
     return {
       museum: data.members ? data.members[uuid] : null,
       museumData: data.members ? data.members : null,
     };
-  } catch (e) {
-    throw new Error(e);
+  } catch (error) {
+    throw error instanceof Error ? error : new Error(String(error));
   }
 }
 
