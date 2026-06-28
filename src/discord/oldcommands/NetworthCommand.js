@@ -2,7 +2,7 @@ const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const config = require("../../../config.json");
 const axios = require("axios");
-const { getNetworth } = require('skyhelper-networth');
+const { ProfileNetworthCalculator } = require('skyhelper-networth');
 
 async function getUUIDFromUsername(username) {
   if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
@@ -63,7 +63,7 @@ async function getNetworthFromUUID(name) {
   const profileData = await profile.members[name];
   const bankBalance = await profile.banking?.balance;
   
-  const networth = await getNetworth(profileData, bankBalance, { v2Endpoint: true, museumData });
+  const networth = await new ProfileNetworthCalculator(profileData, museumData, bankBalance).getNetworth();
   const total = networth.networth ?? 0
   const purse = networth?.purse ?? 0
   const bank = networth?.bank ?? 0

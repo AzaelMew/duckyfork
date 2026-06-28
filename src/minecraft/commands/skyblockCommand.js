@@ -6,7 +6,7 @@ const getDungeons = require("../../../API/stats/dungeons.js");
 const getSkills = require("../../../API/stats/skills.js");
 const getSlayer = require("../../../API/stats/slayer.js");
 const getHotm = require("../../../API/stats/hotm.js");
-const { getNetworth } = require("skyhelper-networth");
+const { ProfileNetworthCalculator } = require("skyhelper-networth");
 
 class SkyblockCommand extends minecraftCommand {
   constructor(minecraft) {
@@ -34,11 +34,8 @@ class SkyblockCommand extends minecraftCommand {
       const [skills, slayer, networth, dungeons, talismans, hotm] = await Promise.all([
         getSkills(data.profile),
         getSlayer(data.profile),
-        getNetworth(data.profile, data.profileData?.banking?.balance || 0, {
-          onlyNetworth: true,
-          v2Endpoint: true,
-          cache: true,
-        }),
+        new ProfileNetworthCalculator(data.profile, undefined, data.profileData?.banking?.balance || 0)
+          .getNetworth({ onlyNetworth: true }),
         getDungeons(data.profile),
         getTalismans(data.profile),
         getHotm(data.player, data.profile),
