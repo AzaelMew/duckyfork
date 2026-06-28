@@ -23,8 +23,7 @@ class BoopCommand extends minecraftCommand {
     // CREDITS: by @Zickles (https://github.com/Zickles)
     try {
       if (this.getArgs(message).length === 0) {
-        // eslint-disable-next-line no-throw-literal
-        throw "You must provide a user to boop!";
+        throw new Error("You must provide a user to boop!");
       }
 
       if (this.isOnCooldown) {

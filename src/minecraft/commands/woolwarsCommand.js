@@ -25,15 +25,13 @@ class WoolwarsCommand extends minecraftCommand {
       const response = await hypixel.getPlayer(username, { raw: true });
 
       if (response.player === null) {
-        // eslint-disable-next-line no-throw-literal
-        throw "This player has never joined Hypixel.";
+        throw new Error("This player has never joined Hypixel.");
       }
 
       const woolWars = response?.player?.stats?.WoolGames?.wool_wars?.stats;
 
       if (woolWars == undefined) {
-        // eslint-disable-next-line no-throw-literal
-        throw "This player has never played WoolWars.";
+        throw new Error("This player has never played WoolWars.");
       }
 
       const { wins = 0, games_played = 0, kills = 0, deaths = 0, blocks_broken = 0, wool_placed = 0 } = woolWars;

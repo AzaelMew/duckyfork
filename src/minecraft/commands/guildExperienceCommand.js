@@ -27,8 +27,7 @@ class GuildExperienceCommand extends minecraftCommand {
       const player = guild.members.find((member) => member.uuid == uuid);
 
       if (player === undefined) {
-        // eslint-disable-next-line no-throw-literal
-        throw "Player is not in the Guild.";
+        throw new Error("Player is not in the Guild.");
       }
 
       this.send(`/gc ${username}'s Weekly Guild Experience: ${player.weeklyExperience.toLocaleString()}.`);
