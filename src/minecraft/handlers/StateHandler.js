@@ -30,10 +30,11 @@ class StateHandler extends eventHandler {
       return;
     }
 
-    const loginDelay = this.exactDelay > 60000 ? 60000 : (this.loginAttempts + 1) * 50000;
+    const loginDelay = Math.min((this.loginAttempts + 1) * 50000, 60000);
+    this.exactDelay = loginDelay;
     Logger.warnMessage(`Minecraft bot has disconnected! Attempting reconnect in ${loginDelay / 1000} seconds`);
 
-    setTimeout(() => this.minecraft.connect(), 2500);
+    setTimeout(() => this.minecraft.connect(), loginDelay);
   }
 
   onKicked(reason) {

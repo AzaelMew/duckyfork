@@ -57,7 +57,7 @@ class DiscordManager extends CommunicationBridge {
   }
 
   registerClientEvents() {
-    this.client.on("ready", () => this.stateHandler.onReady());
+    this.client.on("clientReady", () => this.stateHandler.onReady());
     this.client.on("messageCreate", (message) => this.messageHandler.onMessage(message));
   }
 

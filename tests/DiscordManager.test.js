@@ -140,7 +140,7 @@ describe("DiscordManager officer bridge relay", () => {
 
     manager.registerClientEvents();
 
-    expect(manager.client.on).toHaveBeenCalledWith("ready", expect.any(Function));
+    expect(manager.client.on).toHaveBeenCalledWith("clientReady", expect.any(Function));
     expect(manager.client.on).toHaveBeenCalledWith("messageCreate", expect.any(Function));
   });
 });
