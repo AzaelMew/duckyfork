@@ -3,7 +3,7 @@ const ImgurAnonymousUploader = require("imgur-anonymous-uploader");
 const config = require("../../../config.json");
 const { encode } = require("../handlers/stufCodec.js");
 
-const uploader = new ImgurAnonymousUploader(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
+const uploader = new ImgurAnonymousUploader(config.minecraft.API.imgurClientId);
 
 async function uploadRemoteImage(imageUrl) {
   const imageResponse = await axios.get(imageUrl, { responseType: "arraybuffer" });

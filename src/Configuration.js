@@ -84,12 +84,9 @@ function loadAndUpdateConfig({
   return config;
 }
 
-const config = process.env.NODE_ENV === "test" ? null : loadAndUpdateConfig();
-
 module.exports = {
   cloneDefault,
   formatDefaultLogValue,
   mergeDefaults,
   loadAndUpdateConfig,
-  config,
 };

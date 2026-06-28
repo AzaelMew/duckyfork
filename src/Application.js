@@ -1,9 +1,13 @@
 const MinecraftManager = require("./minecraft/MinecraftManager.js");
 const DiscordManager = require("./discord/DiscordManager.js");
 const ExpressManager = require('./express/ExpressManager.js')
-const config = require("../config.json");
-// eslint-disable-next-line no-unused-vars
 const Configuration = require("./Configuration.js");
+
+if (Configuration.loadAndUpdateConfig) {
+  Configuration.loadAndUpdateConfig();
+}
+
+const config = require("../config.json");
 // eslint-disable-next-line no-unused-vars
 const Updater = require("./Updater.js");
 

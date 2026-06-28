@@ -7,7 +7,7 @@ async function getStab() {
     return new Promise((resolve, reject) => {
         try {
             axios.get('https://waifu.it/api/v4/stab', {headers: {
-                Authorization: process.env.WAIFU_IT_TOKEN || config.minecraft.API.waifu?.token,
+                Authorization: config.minecraft.API.waifu?.token,
             }})
                 .then(response => {
                     const data = response.data;

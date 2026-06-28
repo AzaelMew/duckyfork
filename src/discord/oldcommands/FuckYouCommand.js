@@ -11,7 +11,7 @@ async function getfuckyou() {
         try {
             axios.get('https://waifu.it/api/v4/midfing', {
                 headers: {
-                    Authorization: process.env.WAIFU_IT_TOKEN || config.minecraft.API.waifu?.token,
+                    Authorization: config.minecraft.API.waifu?.token,
                 }
             })
                 .then(response => {

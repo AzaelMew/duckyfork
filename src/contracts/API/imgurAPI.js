@@ -1,7 +1,7 @@
 const imgur = require('imgur-anonymous-uploader');
 const config = require("../../../config.json");
 
-const uploader = new imgur(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
+const uploader = new imgur(config.minecraft.API.imgurClientId);
 
 
 async function uploadImage(image) {

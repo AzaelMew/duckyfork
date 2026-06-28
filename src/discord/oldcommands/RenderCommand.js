@@ -7,7 +7,7 @@ const Canvas = require('canvas');
 const imgur = require('imgur-anonymous-uploader');
 const util = require('util');
 const { encode } = require("../../minecraft/handlers/stufCodec.js");
-const uploader = new imgur(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
+const uploader = new imgur(config.minecraft.API.imgurClientId);
 Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
 Canvas.registerFont('./src/fonts/minecraft-bold.otf', { family: 'MinecraftBold' });
 Canvas.registerFont('./src/fonts/2_Minecraft-Italic.otf', { family: 'MinecraftItalic' });

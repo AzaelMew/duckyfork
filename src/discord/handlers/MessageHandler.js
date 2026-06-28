@@ -2,7 +2,7 @@ const { demojify } = require("discord-emoji-converter");
 const config = require("../../../config.json");
 
 const imgur = require('imgur-anonymous-uploader');
-const uploader = new imgur(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
+const uploader = new imgur(config.minecraft.API.imgurClientId);
 const fs = require('fs');
 const path = require('path');
 const axios = require('axios');
