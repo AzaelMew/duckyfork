@@ -10,6 +10,7 @@ const {
   cleanMessage,
   extractLinks,
   hexToDec,
+  isValidHttpUrl,
   minecraftAvatar,
   removeMentions,
   stripMinecraftFormatting,
@@ -82,22 +83,40 @@ describe("discord broadcast formatting", () => {
     });
   });
 
+  it("omits invalid image URLs instead of sending malformed Discord embeds", () => {
+    expect(isValidHttpUrl("https://example.com/image.png")).toBe(true);
+    expect(isValidHttpUrl("http://example.com/image.png")).toBe(true);
+    expect(isValidHttpUrl("Please wait 5 seconds before running this command again")).toBe(false);
+    expect(isValidHttpUrl("one.png")).toBe(false);
+
+    expect(buildImageEmbed({ username: "Sky", url: "Please wait 5 seconds before running this command again" }))
+      .not.toHaveProperty("image");
+    expect(buildTextImageEmbed({ message: "image", guildRank: "Member", username: "Sky", url: "one.png" }))
+      .not.toHaveProperty("image");
+  });
+
   it("builds multi-image embeds in the legacy display order", () => {
     const embeds = buildMultiImageEmbeds({
       username: "Sky",
-      urls: ["one.png", "two.png", "three.png", "four.png"],
+      urls: [
+        "https://example.com/one.png",
+        "not-a-url",
+        "https://example.com/two.png",
+        "https://example.com/three.png",
+        "https://example.com/four.png",
+      ],
     });
 
     expect(embeds).toHaveLength(4);
     expect(embeds[0]).toMatchObject({
       type: "rich",
       color: 0x2A2A2A,
-      image: { url: "four.png" },
+      image: { url: "https://example.com/four.png" },
       author: { name: "Sky", icon_url: minecraftAvatar("Sky") },
     });
-    expect(embeds[1]).toMatchObject({ image: { url: "three.png" } });
-    expect(embeds[2]).toMatchObject({ image: { url: "two.png" } });
-    expect(embeds[3]).toMatchObject({ image: { url: "one.png" } });
+    expect(embeds[1]).toMatchObject({ image: { url: "https://example.com/three.png" } });
+    expect(embeds[2]).toMatchObject({ image: { url: "https://example.com/two.png" } });
+    expect(embeds[3]).toMatchObject({ image: { url: "https://example.com/one.png" } });
   });
 
   it("builds command and player toggle embeds", () => {

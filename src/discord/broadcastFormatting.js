@@ -5,6 +5,27 @@ function minecraftAvatar(username) {
   return `https://www.mc-heads.net/avatar/${username}`;
 }
 
+function isValidHttpUrl(value) {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function setImageUrl(embed, url) {
+  if (isValidHttpUrl(url)) {
+    embed.image = { url };
+  }
+
+  return embed;
+}
+
 function hexToDec(hex) {
   if (hex === undefined) {
     return DEFAULT_COLOR;
@@ -79,21 +100,18 @@ function buildOfficerEmbed({ message, guildRank, username }) {
 }
 
 function buildTextImageEmbed({ message, guildRank, username, url }) {
-  return {
+  return setImageUrl({
     description: message,
     color: BOT_EMBED_COLOR,
     timestamp: new Date(),
     footer: {
       text: `${guildRank} - Sky`,
     },
-    image: {
-      url,
-    },
     author: {
       name: username,
       icon_url: minecraftAvatar(username),
     },
-  };
+  }, url);
 }
 
 function buildImageEmbed({ username, url, icon = minecraftAvatar(username), footer }) {
@@ -101,9 +119,6 @@ function buildImageEmbed({ username, url, icon = minecraftAvatar(username), foot
     description: "",
     color: BOT_EMBED_COLOR,
     timestamp: new Date(),
-    image: {
-      url,
-    },
     author: {
       name: username,
       icon_url: icon,
@@ -114,48 +129,36 @@ function buildImageEmbed({ username, url, icon = minecraftAvatar(username), foot
     embed.footer = { text: footer };
   }
 
-  return embed;
+  return setImageUrl(embed, url);
 }
 
 function buildMultiImageEmbeds({ username, urls }) {
-  const [first, second, third, fourth] = urls;
+  const [first, second, third, fourth] = urls.filter(isValidHttpUrl);
 
   return [
-    {
+    setImageUrl({
       type: "rich",
       url: "https://example.com/",
       description: "",
       color: BOT_EMBED_COLOR,
-      image: {
-        url: fourth,
-      },
       author: {
         name: username,
         icon_url: minecraftAvatar(username),
       },
-    },
-    {
+    }, fourth),
+    setImageUrl({
       url: "https://example.com/",
       description: "",
-      image: {
-        url: third,
-      },
-    },
-    {
+    }, third),
+    setImageUrl({
       url: "https://example.com/",
       description: "",
-      image: {
-        url: second,
-      },
-    },
-    {
+    }, second),
+    setImageUrl({
       url: "https://example.com/",
       description: "",
-      image: {
-        url: first,
-      },
-    },
-  ];
+    }, first),
+  ].filter((embed) => embed.image !== undefined);
 }
 
 function buildCommandEmbed({ username, message, icon }) {
@@ -216,6 +219,7 @@ module.exports = {
   cleanMessage,
   extractLinks,
   hexToDec,
+  isValidHttpUrl,
   minecraftAvatar,
   removeMentions,
   stripMinecraftFormatting,
