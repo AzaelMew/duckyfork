@@ -183,17 +183,19 @@ class DiscordManager extends CommunicationBridge {
     }
   }
 
+  async sendGuildEmbeds(embeds) {
+    const channel = await this.stateHandler.getChannel("Guild");
+    channel.send({ embeds });
+  }
+
   async onBroadcastCleanEmbed({ message, color, channel }) {
     Logger.broadcastMessage(message, "Event");
-    channel = await this.stateHandler.getChannel("Guild");
-    channel.send({
-      embeds: [
-        {
-          color: color,
-          description: message,
-        },
-      ],
-    });
+    await this.sendGuildEmbeds([
+      {
+        color: color,
+        description: message,
+      },
+    ]);
   }
 
   async onBroadcastHeadedEmbed({ message, title, icon, color, channel }) {
@@ -216,19 +218,13 @@ class DiscordManager extends CommunicationBridge {
   }
 
   async onImageBroadcast({ username, url }) {
-    const channel = await this.stateHandler.getChannel("Guild");
-    channel.send({
-      embeds: [buildImageEmbed({ username, url, footer: "BOT" })],
-    })
+    await this.sendGuildEmbeds([buildImageEmbed({ username, url, footer: "BOT" })])
   }
 
   async onImageBroadcast2({ username, url }) {
-    const channel = await this.stateHandler.getChannel("Guild");
     const urls = url.split(" | ")
 
-    channel.send({
-      embeds: buildMultiImageEmbeds({ username, urls }),
-    })
+    await this.sendGuildEmbeds(buildMultiImageEmbeds({ username, urls }))
   }
 
   async relayOfficerBridge({ username, message, guildRank }) {
@@ -293,10 +289,7 @@ class DiscordManager extends CommunicationBridge {
     Logger.broadcastMessage(`${username} [${guildRank}]: ${message}`, "Event")
     switch (config.discord.other.messageMode.toLowerCase()) {
       case 'bot': {
-        const channel = await this.stateHandler.getChannel("Guild");
-        channel.send({
-          embeds: [buildTextImageEmbed({ message, guildRank, username, url })],
-        })
+        await this.sendGuildEmbeds([buildTextImageEmbed({ message, guildRank, username, url })])
         break
 
       }
@@ -315,10 +308,7 @@ class DiscordManager extends CommunicationBridge {
 
     switch (config.discord.other.messageMode.toLowerCase()) {
       case 'bot': {
-        const channel = await this.stateHandler.getChannel("Guild");
-        channel.send({
-          embeds: [buildImageEmbed({ username, url })],
-        })
+        await this.sendGuildEmbeds([buildImageEmbed({ username, url })])
         break
 
       }
@@ -338,10 +328,7 @@ class DiscordManager extends CommunicationBridge {
 
     switch (config.discord.other.messageMode.toLowerCase()) {
       case 'bot': {
-        const channel = await this.stateHandler.getChannel("Guild");
-        channel.send({
-          embeds: [buildImageEmbed({ username, url: image, icon, footer: "BOT" })],
-        })
+        await this.sendGuildEmbeds([buildImageEmbed({ username, url: image, icon, footer: "BOT" })])
         break
 
       }
@@ -360,30 +347,21 @@ class DiscordManager extends CommunicationBridge {
   async onBroadcastCommandEmbed({ username, message }) {
     Logger.broadcastMessage(message, "Event");
 
-    const channel = await this.stateHandler.getChannel("Guild");
-    channel.send({
-      embeds: [buildCommandEmbed({ username, message })],
-    })
+    await this.sendGuildEmbeds([buildCommandEmbed({ username, message })])
   }
 
   async onBroadcastCommandEmbed2({ username, message }) {
     Logger.broadcastMessage(message, "Event");
 
 
-    const channel = await this.stateHandler.getChannel("Guild");
-    channel.send({
-      embeds: [buildCommandEmbed({ message })],
-    })
+    await this.sendGuildEmbeds([buildCommandEmbed({ message })])
   }
 
   async onBroadcastCommandEmbed3({ username, message, icon }) {
     Logger.broadcastMessage(message, "Event");
 
 
-    const channel = await this.stateHandler.getChannel("Guild");
-    channel.send({
-      embeds: [buildCommandEmbed({ username, message, icon })],
-    })
+    await this.sendGuildEmbeds([buildCommandEmbed({ username, message, icon })])
   }
 
   async onPlayerToggle({ fullMessage, username, message, color, channel }) {
