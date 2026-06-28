@@ -27,28 +27,12 @@ class BedwarsCommand extends minecraftCommand {
       username = modes.includes(msg[0]) ? msg[1] : msg[0] || username;
 
       const player = await hypixel.getPlayer(username);
+      const bedwars = player.stats.BedWars;
 
       if (["overall", "all"].includes(mode)) {
-        const { level, finalKills, finalKDRatio, wins, WLRatio, winstreak } = player.stats.bedwars;
-        const { broken, BLRatio } = player.stats.bedwars.beds;
-
-        this.send(
-          `/gc [${level}✫] ${player.nickname} FK: ${formatNumber(finalKills)} FKDR: ${finalKDRatio} W: ${formatNumber(
-            wins,
-          )} WLR: ${WLRatio} BB: ${formatNumber(broken)} BLR: ${BLRatio} WS: ${winstreak}`,
-        );
+        this.send(formatBedWarsStats(player.nickname, bedwars, bedwars));
       } else if (mode !== undefined) {
-        const { level } = player.stats.bedwars;
-        const { finalKills, finalKDRatio, wins, WLRatio, winstreak } = player.stats.bedwars[mode];
-        const { broken, BLRatio } = player.stats.bedwars[mode].beds;
-
-        this.send(
-          `/gc [${level}✫] ${player.nickname} ${capitalize(mode)} FK: ${formatNumber(
-            finalKills,
-          )} FKDR: ${finalKDRatio} Wins: ${formatNumber(wins)} WLR: ${WLRatio} BB: ${formatNumber(
-            broken,
-          )} BLR: ${BLRatio} WS: ${winstreak}`,
-        );
+        this.send(formatBedWarsStats(player.nickname, bedwars, getBedWarsMode(bedwars, mode), capitalize(mode)));
       } else {
         this.send("/gc Invalid mode. Valid modes: overall, solo, doubles, threes, fours, 4v4");
       }
@@ -62,6 +46,31 @@ class BedwarsCommand extends minecraftCommand {
       );
     }
   }
+}
+
+function getBedWarsMode(bedwars, mode) {
+  return {
+    solo: bedwars.eightOne,
+    doubles: bedwars.eightTwo,
+    threes: bedwars.fourThree,
+    fours: bedwars.fourFour,
+    "4v4": bedwars.twoFour,
+  }[mode];
+}
+
+function formatBedWarsStats(nickname, bedwars, modeStats, label = null) {
+  const { level } = bedwars;
+  const { wins, winLossRatio, winstreak } = modeStats;
+  const { kills: finalKills, ratio: finalKDRatio } = modeStats.finals.total;
+  const { broken, ratio: bedLossRatio } = modeStats.beds;
+  const modeLabel = label ? ` ${label}` : "";
+  const winLabel = label ? "Wins" : "W";
+
+  return `/gc [${level}✫] ${nickname}${modeLabel} FK: ${formatNumber(
+    finalKills,
+  )} FKDR: ${finalKDRatio} ${winLabel}: ${formatNumber(wins)} WLR: ${winLossRatio} BB: ${formatNumber(
+    broken,
+  )} BLR: ${bedLossRatio} WS: ${winstreak}`;
 }
 
 module.exports = BedwarsCommand;

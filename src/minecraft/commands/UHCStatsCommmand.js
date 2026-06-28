@@ -23,7 +23,7 @@ class UHCStatsCommand extends minecraftCommand {
 
       const player = await hypixel.getPlayer(username);
 
-      const { starLevel, KDRatio, wins, headsEaten } = player.stats.uhc;
+      const { starLevel, KDR: KDRatio, wins, headsEaten } = player.stats.UHC;
 
       this.send(`/gc [${starLevel}✫] ${player.nickname} | KDR: ${KDRatio} | W: ${wins} | Heads: ${headsEaten}`);
     } catch (error) {

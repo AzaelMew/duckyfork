@@ -22,7 +22,8 @@ class SkywarsCommand extends minecraftCommand {
 
       const player = await hypixel.getPlayer(username);
 
-      const { wins, kills, level, KDRatio, WLRatio, winstreak } = player.stats.skywars;
+      const { wins, level, WLRatio, winstreak } = player.stats.SkyWars;
+      const { kills, ratio: KDRatio } = player.stats.SkyWars.kills.total;
 
       this.send(
         `/gc [${level}✫] ${player.nickname} | Kills: ${kills} KDR: ${KDRatio} | Wins: ${wins} WLR: ${WLRatio} | WS: ${winstreak}`,

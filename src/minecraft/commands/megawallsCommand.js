@@ -22,10 +22,10 @@ class EightBallCommand extends minecraftCommand {
       username = this.getArgs(message)[0] || username;
 
       const {
-        stats: { megawalls },
+        stats: { MegaWalls: megawalls },
       } = await hypixel.getPlayer(username);
 
-      const { selectedClass = "None", finalKills, finalKDRatio, wins, WLRatio, kills, KDRatio, assists } = megawalls;
+      const { selectedClass = "None", finalKills, FKDR: finalKDRatio, wins, WLR: WLRatio, kills, KDR: KDRatio, assists } = megawalls;
 
       this.send(
         `/gc ${username}'s Megawalls: Class: ${

@@ -22,45 +22,28 @@ class WoolwarsCommand extends minecraftCommand {
     try {
       username = this.getArgs(message)[0] || username;
 
-      const response = await hypixel.getPlayer(username, { raw: true });
-
-      if (response.player === null) {
-        throw new Error("This player has never joined Hypixel.");
-      }
-
-      const woolWars = response?.player?.stats?.WoolGames?.wool_wars?.stats;
+      const player = await hypixel.getPlayer(username);
+      const woolGames = player.stats.WoolGames;
+      const woolWars = woolGames?.woolWars;
 
       if (woolWars == undefined) {
         throw new Error("This player has never played WoolWars.");
       }
 
-      const { wins = 0, games_played = 0, kills = 0, deaths = 0, blocks_broken = 0, wool_placed = 0 } = woolWars;
-      const experience = response.player?.stats?.WoolGames?.progression?.experience ?? 0;
-      const level = getWoolWarsStar(experience);
+      const { wins = 0, gamesPlayed = 0, kills = 0, deaths = 0, blocksBroken = 0, woolsPlaced = 0 } = woolWars;
+      const level = woolGames.level ?? 0;
 
       this.send(
-        `/gc [${Math.floor(level)}✫] ${username}: W: ${formatNumber(wins ?? 0)} | WLR: ${(wins / games_played).toFixed(
+        `/gc [${Math.floor(level)}✫] ${username}: W: ${formatNumber(wins ?? 0)} | WLR: ${(wins / gamesPlayed).toFixed(
           2,
-        )} | KDR: ${(kills / deaths).toFixed(2)} | BB: ${formatNumber(blocks_broken)} | WP: ${formatNumber(
-          wool_placed,
-        )} | WPP: ${(wool_placed / games_played).toFixed(2)} | WPG: ${(wool_placed / blocks_broken).toFixed(2)}`,
+        )} | KDR: ${(kills / deaths).toFixed(2)} | BB: ${formatNumber(blocksBroken)} | WP: ${formatNumber(
+          woolsPlaced,
+        )} | WPP: ${(woolsPlaced / gamesPlayed).toFixed(2)} | WPG: ${(woolsPlaced / blocksBroken).toFixed(2)}`,
       );
     } catch (error) {
       this.send(`/gc [ERROR] ${error}`);
     }
   }
-}
-
-function getWoolWarsStar(exp) {
-  const minimalExp = [0, 1e3, 3e3, 6e3, 1e4, 15e3];
-  const baseLevel = minimalExp.length;
-  const baseExp = minimalExp[minimalExp.length - 1];
-  if (exp >= baseExp) {
-    return (exp - baseExp) / 5e3 + baseLevel;
-  }
-
-  const lvl = minimalExp.findIndex((x) => exp < x);
-  return lvl + exp / minimalExp[lvl];
 }
 
 module.exports = WoolwarsCommand;

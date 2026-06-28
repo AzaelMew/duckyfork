@@ -29,7 +29,7 @@ class GuildInformationCommand extends minecraftCommand {
       this.send(
         `/gc Guild ${guildName} | Tag: [${guild.tag}] | Members: ${guild.members.length} | Level: ${
           guild.level
-        } | Weekly GEXP: ${formatNumber(guild.totalWeeklyGexp)}`,
+        } | Weekly GEXP: ${formatNumber(guild.totalWeeklyGEXP)}`,
       );
     } catch (error) {
       this.send(

@@ -16,22 +16,18 @@ describe("WoolwarsCommand", () => {
     jest.clearAllMocks();
   });
 
-  it("uses the raw Hypixel player payload shape expected by the command", async () => {
+  it("uses the native Hypixel API Reborn v12 WoolGames shape", async () => {
     hypixel.getPlayer.mockResolvedValue({
-      player: {
-        stats: {
-          WoolGames: {
-            progression: { experience: 15000 },
-            wool_wars: {
-              stats: {
-                wins: 5,
-                games_played: 10,
-                kills: 20,
-                deaths: 4,
-                blocks_broken: 40,
-                wool_placed: 30,
-              },
-            },
+      stats: {
+        WoolGames: {
+          level: 6,
+          woolWars: {
+            wins: 5,
+            gamesPlayed: 10,
+            kills: 20,
+            deaths: 4,
+            blocksBroken: 40,
+            woolsPlaced: 30,
           },
         },
       },
@@ -40,13 +36,13 @@ describe("WoolwarsCommand", () => {
 
     await command.onCommand("FallbackUser", "!ww PlayerName");
 
-    expect(hypixel.getPlayer).toHaveBeenCalledWith("PlayerName", { raw: true });
+    expect(hypixel.getPlayer).toHaveBeenCalledWith("PlayerName");
     expect(command.send).toHaveBeenCalledWith(expect.stringContaining("[6✫] PlayerName"));
     expect(command.send).toHaveBeenCalledWith(expect.stringContaining("W: 5"));
   });
 
   it("reports a friendly error when the player has no WoolWars stats", async () => {
-    hypixel.getPlayer.mockResolvedValue({ player: { stats: {} } });
+    hypixel.getPlayer.mockResolvedValue({ stats: { WoolGames: {} } });
     const command = createCommand();
 
     await command.onCommand("FallbackUser", "!ww PlayerName");
