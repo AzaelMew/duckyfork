@@ -113,4 +113,34 @@ describe("DiscordManager officer bridge relay", () => {
 
     expect(axios.post).not.toHaveBeenCalled();
   });
+
+  it("connect delegates startup steps in order", () => {
+    const { manager } = loadManagerWithRelay({ enabled: false });
+    const calls = [];
+    manager.createClient = jest.fn(() => ({ label: "client" }));
+    manager.registerClientEvents = jest.fn(() => calls.push("events"));
+    manager.loginClient = jest.fn(() => calls.push("login"));
+    manager.registerCommands = jest.fn(() => calls.push("commands"));
+    manager.registerDiscordEvents = jest.fn(() => calls.push("discord-events"));
+    manager.registerShutdownHandler = jest.fn(() => calls.push("shutdown"));
+
+    manager.connect();
+
+    expect(global.imgurUrl).toBe("");
+    expect(global.client).toEqual({ label: "client" });
+    expect(manager.client).toBe(global.client);
+    expect(calls).toEqual(["events", "login", "commands", "discord-events", "shutdown"]);
+  });
+
+  it("registers Discord client event callbacks", () => {
+    const { manager } = loadManagerWithRelay({ enabled: false });
+    manager.client = { on: jest.fn() };
+    manager.stateHandler.onReady = jest.fn();
+    manager.messageHandler.onMessage = jest.fn();
+
+    manager.registerClientEvents();
+
+    expect(manager.client.on).toHaveBeenCalledWith("ready", expect.any(Function));
+    expect(manager.client.on).toHaveBeenCalledWith("messageCreate", expect.any(Function));
+  });
 });

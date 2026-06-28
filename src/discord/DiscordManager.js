@@ -39,19 +39,34 @@ class DiscordManager extends CommunicationBridge {
 
   connect() {
     global.imgurUrl = "";
-    global.client = new Client({
-      intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
-    });
-
+    global.client = this.createClient();
     this.client = client;
 
+    this.registerClientEvents();
+    this.loginClient();
+    this.registerCommands();
+    this.registerDiscordEvents();
+    this.registerShutdownHandler();
+  }
+
+  createClient() {
+    return new Client({
+      intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+    });
+  }
+
+  registerClientEvents() {
     this.client.on("ready", () => this.stateHandler.onReady());
     this.client.on("messageCreate", (message) => this.messageHandler.onMessage(message));
+  }
 
+  loginClient() {
     this.client.login(config.discord.bot.token).catch((error) => {
       Logger.errorMessage(error);
     });
+  }
 
+  registerCommands() {
     client.commands = new Collection();
     const commandFiles = fs.readdirSync("src/discord/commands").filter((file) => file.endsWith(".js"));
 
@@ -63,7 +78,9 @@ class DiscordManager extends CommunicationBridge {
 
       client.commands.set(command.name, command);
     }
+  }
 
+  registerDiscordEvents() {
     const eventsPath = path.join(__dirname, "events");
     const eventFiles = fs.readdirSync(eventsPath).filter((file) => file.endsWith(".js"));
 
@@ -74,7 +91,9 @@ class DiscordManager extends CommunicationBridge {
         ? client.once(event.name, (...args) => event.execute(...args))
         : client.on(event.name, (...args) => event.execute(...args));
     }
+  }
 
+  registerShutdownHandler() {
     process.on("SIGINT", async () => {
       await this.stateHandler.onClose();
 
