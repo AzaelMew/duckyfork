@@ -189,6 +189,19 @@ function buildPlayerToggleEmbed({ color, message, username }) {
   };
 }
 
+function buildPlayerToggleWebhookPayload({ color, message, username }) {
+  return {
+    username: username,
+    avatarURL: minecraftAvatar(username),
+    embeds: [
+      {
+        color: color,
+        description: `${message}`,
+      },
+    ],
+  };
+}
+
 module.exports = {
   BOT_EMBED_COLOR,
   DEFAULT_COLOR,
@@ -198,6 +211,7 @@ module.exports = {
   buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
+  buildPlayerToggleWebhookPayload,
   buildTextImageEmbed,
   cleanMessage,
   extractLinks,

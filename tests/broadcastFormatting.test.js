@@ -5,6 +5,7 @@ const {
   buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
+  buildPlayerToggleWebhookPayload,
   buildTextImageEmbed,
   cleanMessage,
   extractLinks,
@@ -117,6 +118,17 @@ describe("discord broadcast formatting", () => {
         name: "joined",
         icon_url: minecraftAvatar("Player"),
       },
+    });
+
+    expect(buildPlayerToggleWebhookPayload({ color: 456, message: "left", username: "Player" })).toMatchObject({
+      username: "Player",
+      avatarURL: minecraftAvatar("Player"),
+      embeds: [
+        {
+          color: 456,
+          description: "left",
+        },
+      ],
     });
   });
 });

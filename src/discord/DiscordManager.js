@@ -17,6 +17,7 @@ const {
   buildMultiImageEmbeds,
   buildOfficerEmbed,
   buildPlayerToggleEmbed,
+  buildPlayerToggleWebhookPayload,
   buildTextImageEmbed,
   cleanMessage,
   extractLinks,
@@ -206,6 +207,16 @@ class DiscordManager extends CommunicationBridge {
     if (links) {
       channel.send(links);
     }
+  }
+
+  async sendMessageImage(channel, fullMessage, username) {
+    await channel.send({
+      files: [
+        new AttachmentBuilder(await messageToImage(fullMessage), {
+          name: `${username}.png`,
+        }),
+      ],
+    });
   }
 
   async onBroadcastCleanEmbed({ message, color, channel }) {
@@ -400,26 +411,11 @@ class DiscordManager extends CommunicationBridge {
         }
 
         this.app.discord.webhook = await this.getWebhook(this.app.discord, "Guild");
-        this.app.discord.webhook.send({
-          username: username,
-          avatarURL: `https://www.mc-heads.net/avatar/${username}`,
-          embeds: [
-            {
-              color: color,
-              description: `${message}`,
-            },
-          ],
-        });
+        this.app.discord.webhook.send(buildPlayerToggleWebhookPayload({ color, message, username }));
 
         break;
       case "minecraft":
-        await channel.send({
-          files: [
-            new AttachmentBuilder(await messageToImage(fullMessage), {
-              name: `${username}.png`,
-            }),
-          ],
-        });
+        await this.sendMessageImage(channel, fullMessage, username);
         break;
       default:
         throw new Error("Invalid message mode: must be bot or webhook");
