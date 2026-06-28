@@ -1,7 +1,15 @@
 const config = require("../../../config.json");
 
+const DEFAULT_PROFILE_API_CONFIG = {
+  baseUrl: "",
+  key: "",
+};
+
 function getProfileApiConfig() {
-  return config.minecraft?.API?.profileApi || {};
+  return {
+    ...DEFAULT_PROFILE_API_CONFIG,
+    ...(config.minecraft?.API?.profileApi || {}),
+  };
 }
 
 function isProfileApiConfigured() {

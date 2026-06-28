@@ -3,16 +3,20 @@ describe("profile API config helper", () => {
     jest.resetModules();
   });
 
+  function loadWithConfig(config) {
+    jest.doMock("../config.json", () => config, { virtual: true });
+
+    return require("../src/contracts/API/profileApi.js");
+  }
+
   function loadWithProfileApi(profileApi) {
-    jest.doMock("../config.json", () => ({
+    return loadWithConfig({
       minecraft: {
         API: {
           profileApi,
         },
       },
-    }), { virtual: true });
-
-    return require("../src/contracts/API/profileApi.js");
+    });
   }
 
   it("builds profile API URLs without hardcoded hosts or keys", () => {
@@ -31,6 +35,19 @@ describe("profile API config helper", () => {
     const { buildProfileApiUrl, isProfileApiConfigured } = loadWithProfileApi({
       baseUrl: "",
       key: "",
+    });
+
+    expect(isProfileApiConfigured()).toBe(false);
+    expect(() => buildProfileApiUrl("v1/profiles/player-uuid")).toThrow(
+      "Profile API is not configured"
+    );
+  });
+
+  it("treats old configs without profileApi as unconfigured instead of crashing", () => {
+    const { buildProfileApiUrl, isProfileApiConfigured } = loadWithConfig({
+      minecraft: {
+        API: {},
+      },
     });
 
     expect(isProfileApiConfigured()).toBe(false);
