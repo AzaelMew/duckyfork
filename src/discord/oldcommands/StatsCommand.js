@@ -1,6 +1,7 @@
 const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const axios = require("axios");
+const { buildProfileApiUrl } = require("../../contracts/API/profileApi.js");
 
 function numberWithCommas(x) {
   x = x.toString().split(".")[0]
@@ -30,7 +31,7 @@ async function getStatsFromUUID(name, profile) {
     if (profile == undefined) {
       profile = "a"
     }
-    const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
+    const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
     console.log(data.data)
     for (let i = 0; i < Object.keys(data.data).length; i++) {
       if (data.data[i].name.toLowerCase() == profile.toLowerCase()) {

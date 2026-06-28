@@ -1,5 +1,6 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const axios = require("axios");
+const { buildProfileApiUrl } = require("../../contracts/API/profileApi.js");
 
 function round(value, precision) {
   var multiplier = Math.pow(10, precision || 0);
@@ -23,7 +24,7 @@ async function getSkillsFromUUID(name) {
       name = "a"
     }
     if (name == "f03695547707486ab2308518f04102f7") return
-    const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
+    const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
 
     const farming = data.data[0]?.skills?.farming.level
     const mining = data.data[0]?.skills?.mining.level

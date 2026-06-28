@@ -1,6 +1,7 @@
 const DiscordCommand = require('../../contracts/DiscordCommand.js')
 
 const axios = require("axios");
+const { buildProfileApiUrl } = require("../../contracts/API/profileApi.js");
 
 function numberWithCommas(x) {
   if(x>999815672){
@@ -30,7 +31,7 @@ async function getSlayerFromUUID(name){
         name = "a"
       }
 	if (name == "f03695547707486ab2308518f04102f7") return
-      const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/'+name+'?key=77ac89bad625453facaa36457eb3cf5c')
+      const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
     const wslayerEXP = data.data[0]?.slayer?.wolf.xp
     const zslayerEXP = data.data[0]?.slayer?.zombie.xp
     const sslayerEXP = data.data[0]?.slayer?.spider.xp

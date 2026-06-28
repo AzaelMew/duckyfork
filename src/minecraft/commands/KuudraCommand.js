@@ -1,5 +1,6 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const axios = require("axios");
+const { buildProfileApiUrl } = require("../../contracts/API/profileApi.js");
 
 async function getUUIDFromUsername(username) {
   if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
@@ -20,7 +21,7 @@ async function getKuudraFromUUID(name) {
       name = "a"
     }
     if (name == "f03695547707486ab2308518f04102f7") return
-    const { data } = await axios.get('http://192.168.0.7:3000/v1/profiles/' + name + '?key=77ac89bad625453facaa36457eb3cf5c')
+    const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
     let faction = data.data[0]?.crimson.factions.selected_faction
     const mage = data.data[0]?.crimson.factions.mages_reputation
     const barbarian = data.data[0]?.crimson.factions.barbarians_reputation

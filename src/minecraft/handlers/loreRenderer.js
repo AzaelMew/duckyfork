@@ -6,8 +6,9 @@
 const Canvas = require("canvas");
 const axios = require("axios");
 const imgur = require("imgur-anonymous-uploader");
+const config = require("../../../config.json");
 
-const uploader = new imgur(process.env.IMGUR_CLIENT_ID || "318214bc4f4717f");
+const uploader = new imgur(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
 
 Canvas.registerFont("./src/fonts/MinecraftRegular-Bmg3.ttf", { family: "Minecraft" });
 Canvas.registerFont("./src/fonts/minecraft-bold.otf", { family: "MinecraftBold" });

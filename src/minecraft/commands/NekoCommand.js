@@ -1,8 +1,9 @@
 const minecraftCommand = require('../../contracts/minecraftCommand.js');
 const axios = require('axios');
 const ImgurAnonymousUploader = require('imgur-anonymous-uploader');
+const config = require('../../../config.json');
 
-const uploader = new ImgurAnonymousUploader("318214bc4f4717f");
+const uploader = new ImgurAnonymousUploader(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
 
 
 

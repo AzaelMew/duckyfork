@@ -21,7 +21,12 @@
     },
     "API": {
       "hypixelAPIkey": "HYPIXEL_API_KEY",
-      "imgurAPIkey": "IMGUR_API_KEY"
+      "imgurAPIkey": "IMGUR_API_KEY",
+      "imgurClientId": "IMGUR_CLIENT_ID",
+      "profileApi": {
+        "baseUrl": "",
+        "key": ""
+      }
     },
     "guildRequirements": {
       "enabled": false,
