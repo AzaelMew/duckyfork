@@ -2,7 +2,7 @@ const { Collection } = require("discord.js");
 const config = require("../../config.json");
 const Logger = require("../Logger.js");
 const axios = require("axios");
-const fs = require("fs");
+const { instantiateCommands } = require("../contracts/commandLoader.js");
 
 class CommandHandler {
   constructor(minecraft) {
@@ -11,10 +11,7 @@ class CommandHandler {
     this.prefix = config.minecraft.bot.prefix;
     this.commands = new Collection();
 
-    const commandFiles = fs.readdirSync("./src/minecraft/commands").filter((file) => file.endsWith(".js"));
-    for (const file of commandFiles) {
-      const command = new (require(`./commands/${file}`))(minecraft);
-
+    for (const command of instantiateCommands("./src/minecraft/commands", (file) => require(`./commands/${file}`), minecraft)) {
       this.commands.set(command.name, command);
     }
   }

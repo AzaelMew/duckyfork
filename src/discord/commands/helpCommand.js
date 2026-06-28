@@ -1,7 +1,7 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const { EmbedBuilder } = require("discord.js");
 const config = require("../../../config.json");
-const fs = require("fs");
+const { instantiateCommands } = require("../../contracts/commandLoader.js");
 
 module.exports = {
   name: "help",
@@ -41,10 +41,10 @@ module.exports = {
 
       await interaction.followUp({ embeds: [helpMenu] });
     } else {
-      const minecraftCommand = fs
-        .readdirSync("./src/minecraft/commands")
-        .filter((file) => file.endsWith(".js"))
-        .map((file) => new (require(`../../minecraft/commands/${file}`))())
+      const minecraftCommand = instantiateCommands(
+        "./src/minecraft/commands",
+        (file) => require(`../../minecraft/commands/${file}`),
+      )
         .find((command) => command.name === commandName || command.aliases.includes(commandName));
 
       const type = minecraftCommand ? "minecraft" : "discord";

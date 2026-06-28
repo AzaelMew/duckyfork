@@ -1,7 +1,7 @@
 const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const { EmbedBuilder } = require("discord.js");
 const config = require("../../../config.json");
-const fs = require("fs");
+const { instantiateCommands } = require("../../contracts/commandLoader.js");
 
 module.exports = {
   name: "info",
@@ -74,11 +74,12 @@ function getCommands(commands) {
     })
     .join("");
 
-  const minecraftCommands = fs
-    .readdirSync("./src/minecraft/commands")
-    .filter((file) => file.endsWith(".js"))
+  const minecraftCommands = instantiateCommands(
+    "./src/minecraft/commands",
+    (file) => require(`../../minecraft/commands/${file}`),
+  )
     .map((file) => {
-      const command = new (require(`../../minecraft/commands/${file}`))();
+      const command = file;
       const optionsString = command.options
         ?.map(({ name, required }) => (required ? ` (${name})` : ` [${name}]`))
         .join("");
