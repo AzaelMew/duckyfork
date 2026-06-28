@@ -119,82 +119,117 @@ class DiscordManager extends CommunicationBridge {
   }
 
   async onBroadcast({ fullMessage, chat, chatType, username, rank, guildRank, message, color = 1752220 }) {
-    if (
-      (chat === undefined && chatType !== "debugChannel") ||
-      ((username === undefined || message === undefined) && chat !== "debugChannel")
-    ) {
+    if (!this.hasValidBroadcastInput({ chat, chatType, username, message })) {
       return;
     }
 
-    const mode = chat === "debugChannel" ? "minecraft" : config.discord.other.messageMode.toLowerCase();
-    message = chat === "debugChannel" ? fullMessage : message;
-    if (message !== undefined && chat !== "debugChannel") {
-      Logger.broadcastMessage(
-        `${username} [${stripMinecraftFormatting(guildRank)}]: ${message}`,
-        `Discord`,
-      );
+    const mode = this.getBroadcastMode(chat);
+    message = this.prepareBroadcastMessage({ fullMessage, chat, chatType, username, rank, guildRank, message });
+    const channel = await this.getBroadcastChannel(chat);
+    if (channel === undefined) {
+      return;
     }
 
-    // ? custom message format (config.discord.other.messageFormat)
-    if (config.discord.other.messageMode === "minecraft" && chat !== "debugChannel") {
-      message = replaceVariables(config.discord.other.messageFormat, { chatType, username, rank, guildRank, message });
+    this.sendPendingImageUrl({ channel, username, message });
+    await this.sendBroadcastByMode({ channel, mode, fullMessage, chatType, username, guildRank, message, color });
+  }
+
+  hasValidBroadcastInput({ chat, chatType, username, message }) {
+    return !(
+      (chat === undefined && chatType !== "debugChannel") ||
+      ((username === undefined || message === undefined) && chat !== "debugChannel")
+    );
+  }
+
+  getBroadcastMode(chat) {
+    return chat === "debugChannel" ? "minecraft" : config.discord.other.messageMode.toLowerCase();
+  }
+
+  prepareBroadcastMessage({ fullMessage, chat, chatType, username, rank, guildRank, message }) {
+    if (chat === "debugChannel") {
+      return fullMessage;
     }
 
+    Logger.broadcastMessage(
+      `${username} [${stripMinecraftFormatting(guildRank)}]: ${message}`,
+      "Discord",
+    );
+
+    if (config.discord.other.messageMode === "minecraft") {
+      return replaceVariables(config.discord.other.messageFormat, { chatType, username, rank, guildRank, message });
+    }
+
+    return message;
+  }
+
+  async getBroadcastChannel(chat) {
     const channel = await this.stateHandler.getChannel(chat || "Guild");
     if (channel === undefined) {
       Logger.errorMessage(`Channel ${chat} not found!`);
-      return;
     }
+
+    return channel;
+  }
+
+  sendPendingImageUrl({ channel, username, message }) {
     if (username === bot.username && message.endsWith("Check Discord Bridge for image.")) {
       channel.send(imgurUrl);
       imgurUrl = "";
     }
+  }
 
+  async sendBroadcastByMode({ channel, mode, fullMessage, chatType, username, guildRank, message, color }) {
     switch (mode) {
-      case "bot": {
-        await channel.send({
-          embeds: [buildMinecraftChatEmbed({ message, color, guildRank, username })],
-        });
-
-        this.sendExtractedLinks(channel, message);
-
+      case "bot":
+        await this.sendBotChatMessage({ channel, message, color, guildRank, username });
         break;
-      }
-
       case "webhook":
-        message = this.cleanMessage(message);
-        if (message.length === 0) {
-          return;
-        }
-
-        this.app.discord.webhook = await this.getWebhook(this.app.discord, chatType);
-        this.app.discord.webhook.send({
-          content: message,
-          username: username,
-          avatarURL: `https://www.mc-heads.net/avatar/${username}`,
-        });
+        await this.sendWebhookChatMessage({ chatType, username, message });
         break;
-
-      case "minecraft": {
-        if (fullMessage.length === 0) {
-          return;
-        }
-
-        await channel.send({
-          files: [
-            new AttachmentBuilder(await messageToImage(message, username), {
-              name: `${username}.png`,
-            }),
-          ],
-        });
-
-        this.sendExtractedLinks(channel, message);
+      case "minecraft":
+        await this.sendMinecraftChatImage({ channel, fullMessage, username, message });
         break;
-      }
-
       default:
         throw new Error("Invalid message mode: must be bot, webhook or minecraft");
     }
+  }
+
+  async sendBotChatMessage({ channel, message, color, guildRank, username }) {
+    await channel.send({
+      embeds: [buildMinecraftChatEmbed({ message, color, guildRank, username })],
+    });
+
+    this.sendExtractedLinks(channel, message);
+  }
+
+  async sendWebhookChatMessage({ chatType, username, message }) {
+    message = this.cleanMessage(message);
+    if (message.length === 0) {
+      return;
+    }
+
+    this.app.discord.webhook = await this.getWebhook(this.app.discord, chatType);
+    this.app.discord.webhook.send({
+      content: message,
+      username: username,
+      avatarURL: `https://www.mc-heads.net/avatar/${username}`,
+    });
+  }
+
+  async sendMinecraftChatImage({ channel, fullMessage, username, message }) {
+    if (fullMessage.length === 0) {
+      return;
+    }
+
+    await channel.send({
+      files: [
+        new AttachmentBuilder(await messageToImage(message, username), {
+          name: `${username}.png`,
+        }),
+      ],
+    });
+
+    this.sendExtractedLinks(channel, message);
   }
 
   async sendGuildEmbeds(embeds) {
