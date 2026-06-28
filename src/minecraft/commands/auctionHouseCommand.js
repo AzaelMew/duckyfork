@@ -85,8 +85,12 @@ class AuctionHouseCommand extends minecraftCommand {
 
         const renderedItem = await renderLore(` ${auction.item_name}`, lore);
         const upload = await uploadImage(renderedItem);
+        const link = upload.url || upload.data?.link;
+        if (!link) {
+          throw new Error("Failed to upload auction image.");
+        }
 
-        string += string === "" ? upload.data.link : " | " + upload.data.link;
+        string += string === "" ? link : " | " + link;
       }
 
       imgurUrl = string;

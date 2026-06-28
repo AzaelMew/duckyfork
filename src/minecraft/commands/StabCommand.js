@@ -55,6 +55,8 @@ class StabCommand extends minecraftCommand {
     getStab().then(a => {
         this.send(`/gc ${username} has stabbed ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has stabbed ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

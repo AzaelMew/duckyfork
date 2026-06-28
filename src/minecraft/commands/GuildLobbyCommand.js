@@ -1,4 +1,5 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
+const config = require("../../../config.json");
 
 class GuildLobbyCommand extends minecraftCommand {
   constructor(minecraft) {
@@ -10,7 +11,7 @@ class GuildLobbyCommand extends minecraftCommand {
   }
 
   onCommand(username, message) {
-    this.send(`/w ${this.minecraft.app.config.minecraft.lobbyHolder} ?tw ${username}`)
+    this.send(`/w ${config.minecraft.lobbyHolder} ?tw ${username}`)
   }
 }
 

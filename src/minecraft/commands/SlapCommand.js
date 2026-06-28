@@ -52,6 +52,8 @@ class SlapCommand extends minecraftCommand {
     getSlap().then(a => {
         this.send(`/gc ${username} has slapped ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has slapped ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

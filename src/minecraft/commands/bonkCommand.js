@@ -55,6 +55,8 @@ class BonkCommand extends minecraftCommand {
     getBonk().then(a => {
         this.send(`/gc ${username} bonked ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `bonked ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

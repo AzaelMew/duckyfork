@@ -32,7 +32,10 @@ class CommandHandler {
       }
 
       Logger.minecraftMessage(`${player} - [${command.name}] ${message}`);
-      command.onCommand(player, message);
+      Promise.resolve(command.onCommand(player, message)).catch((error) => {
+        Logger.errorMessage(error.stack ?? error.message ?? error);
+        command.send(`/gc [ERROR] ${error.message ?? error}`);
+      });
     } else if (message.startsWith("-") && message.startsWith("- ") === false) {
       if (config.minecraft.commands.soopy === false || message.at(1) === "-") {
         return;

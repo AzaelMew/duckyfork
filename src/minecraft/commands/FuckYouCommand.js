@@ -55,6 +55,8 @@ class FuckYouCommand extends minecraftCommand {
     getfuckyou().then(a => { 
         this.send(`/gc ${username}: Fuck you ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Fuck you ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
   }
 }

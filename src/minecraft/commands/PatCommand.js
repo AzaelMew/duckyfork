@@ -52,6 +52,8 @@ class PatCommand extends minecraftCommand {
     getPat().then(a => {
         this.send(`/gc ${username} pat ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `pat ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

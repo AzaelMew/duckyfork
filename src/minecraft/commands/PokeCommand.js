@@ -52,6 +52,8 @@ class PokeCommand extends minecraftCommand {
     getPoke().then(a => {
         this.send(`/gc ${username} has poked ${target}!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `Has poked ${target}`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

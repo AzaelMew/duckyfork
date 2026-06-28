@@ -52,6 +52,8 @@ class NomCommand extends minecraftCommand {
     getNom().then(a => {
         this.send(`/gc ${username}: "nom nom nom" `)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `"nom nom nom"`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

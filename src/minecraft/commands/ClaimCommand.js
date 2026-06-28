@@ -1,107 +1,113 @@
-const minecraftCommand = require("../../contracts/minecraftCommand.js");
+const fs = require("fs");
 const axios = require("axios");
+const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const { buildProfileApiUrl } = require("../../contracts/API/profileApi.js");
 
-let rank
+const REQUIREMENTS_FILE = "/srv/Tempest/bridge/level.json";
 
+function getRankRequirements() {
+  try {
+    const data = JSON.parse(fs.readFileSync(REQUIREMENTS_FILE, "utf8"));
+    return {
+      legend: Number(data.legend) || Infinity,
+      champion: Number(data.champion) || Infinity,
+      knight: Number(data.knight) || Infinity,
+    };
+  } catch (error) {
+    return {
+      legend: Infinity,
+      champion: Infinity,
+      knight: Infinity,
+    };
+  }
+}
 
 async function getStatsFromUsername(username, profile) {
-    return await getStatsFromUUID(await getUUIDFromUsername(username), profile)
+  return getStatsFromUUID(await getUUIDFromUsername(username), profile);
 }
+
 async function getUUIDFromUsername(username) {
-    if (!(/^[a-zA-Z0-9_]{2,16}$/mg.test(username))) {
-        return "Username Error"
-    }
-    else {
-        const { data } = await axios.get('https://api.mojang.com/users/profiles/minecraft/' + username)
-        return data.id
-    }
+  if (!(/^[a-zA-Z0-9_]{2,16}$/m.test(username))) {
+    throw new Error("Invalid username.");
+  }
+
+  const { data } = await axios.get(`https://api.mojang.com/users/profiles/minecraft/${username}`);
+  if (!data?.id) {
+    throw new Error("Minecraft user not found.");
+  }
+
+  return data.id;
 }
-async function getStatsFromUUID(name, profile) {
 
-    try {
-        if (name == undefined) {
-            name = "a"
-        }
-        if (profile == undefined) {
-            profile = "b"
-        }
-        if (name == "a7cb7319ac7547f0802116f38dc5ca85") {
-            rank = "champ"
-            return rank
-        }
-        if (name=="6f597f3249d740f290c3991526035a7c") {
-            rank = "ini"
-            return rank
-        }
-        const { data } = await axios.get(buildProfileApiUrl(`v2/profiles/${name}`))
+function rankFromSkyBlockLevel(level, uuid) {
+  if (uuid === "a7cb7319ac7547f0802116f38dc5ca85") {
+    return "champ";
+  }
 
-        let newlvl = 0
-        for (let b = 0; b < Object.keys(data.data).length; b++) {
-            if (newlvl < data.data[b].sblevel) {
-                newlvl = data.data[b].sblevel
-            }
-        }
-        let legend, champion, knight
-        if (newlvl >= legend) {
-            rank = "leg"
-            return rank
-        }
-        else if (newlvl >= champion) {
-            rank = "champ"
-            return rank
-        }
-        else if (newlvl >= knight) {
-            rank = "vet"
-            return rank
-        }
-        else {
-            rank = "ini"
-            return rank
-        }
+  if (uuid === "6f597f3249d740f290c3991526035a7c") {
+    return "ini";
+  }
 
-    }
-    catch (error) {
-        return `[ERROR] ${error.response.data.reason}`
-    }
+  const { legend, champion, knight } = getRankRequirements();
+  if (level >= legend) return "leg";
+  if (level >= champion) return "champ";
+  if (level >= knight) return "vet";
+  return "ini";
+}
 
+async function getStatsFromUUID(uuid) {
+  const { data } = await axios.get(buildProfileApiUrl(`v2/profiles/${uuid}`));
+  const profiles = Array.isArray(data?.data) ? data.data : [];
+  const highestLevel = profiles.reduce((highest, profile) => Math.max(highest, Number(profile?.sblevel) || 0), 0);
+
+  return rankFromSkyBlockLevel(highestLevel, uuid);
 }
 
 class ClaimCommand extends minecraftCommand {
-    constructor(minecraft) {
-        super(minecraft)
+  constructor(minecraft) {
+    super(minecraft);
 
-        this.name = 'claim'
-        this.description = "Claims ranks"
+    this.name = "claim";
+    this.description = "Claims ranks";
+  }
+
+  async onCommand(username, message) {
+    try {
+      const args = message.split(" ");
+      const rank = await getStatsFromUsername(username, args[1]);
+
+      if (rank === "leg") {
+        this.send(`/g setrank ${username} Legend`);
+        setTimeout(() => {
+          this.send(`/gc ${username}'s rank has been set to Legend! If this is wrong, make sure you're on your main profile, and APIs are on!`);
+        }, 1000);
+        return;
+      }
+
+      if (rank === "champ") {
+        this.send(`/g setrank ${username} Champion`);
+        setTimeout(() => {
+          this.send(`/gc ${username}'s rank has been set to Champion! If this is wrong, make sure you're on your main profile, and APIs are on!`);
+        }, 1000);
+        return;
+      }
+
+      if (rank === "vet") {
+        this.send(`/g setrank ${username} Knight`);
+        setTimeout(() => {
+          this.send(`/gc ${username}'s rank has been set to Knight! If this is wrong, make sure you're on your main profile, and APIs are on!`);
+        }, 1000);
+        return;
+      }
+
+      this.send(`/g setrank ${username} Beginner`);
+      setTimeout(() => {
+        this.send(`/gc ${username}'s rank has been set to Beginner! If this is wrong, make sure you're on your main profile, and APIs are on!`);
+      }, 1000);
+    } catch (error) {
+      this.send(`/gc [ERROR] ${error.response?.data?.reason ?? error.message ?? error}`);
     }
-    async onCommand(username, message) {
-        const args = message.split(" ")
-        getStatsFromUsername(username, args[1]).then(rank => {
-            if(rank == "leg") {
-                this.send(`/g setrank ${username} Legend`)
-                setTimeout(() => {
-                    this.send(`/gc ${username}'s rank has been set to Legend! If this is wrong, make sure you're on your main profile, and APIs are on!`)
-                }, 1000);
-            }
-            if (rank == "champ") {
-                this.send(`/g setrank ${username} Champion`)
-                setTimeout(() => {
-                    this.send(`/gc ${username}'s rank has been set to Champion! If this is wrong, make sure you're on your main profile, and APIs are on!`)
-                }, 1000);
-            }
-            if (rank == "vet") {
-                this.send(`/g setrank ${username} Knight`)
-                setTimeout(() => {
-                    this.send(`/gc ${username}'s Your rank has been set to Knight! If this is wrong, make sure you're on your main profile, and APIs are on!`)
-                }, 1000);
-            }
-            if (rank == "ini") {
-                this.send(`/g setrank ${username} Recruit`)
-                setTimeout(() => {
-                    this.send(`/gc ${username}'s rank has been set to Recruit! If this is wrong, make sure you're on your main profile, and APIs are on!`)
-                }, 1000);
-            }
-        })
-    }
+  }
 }
-module.exports = ClaimCommand
+
+module.exports = ClaimCommand;

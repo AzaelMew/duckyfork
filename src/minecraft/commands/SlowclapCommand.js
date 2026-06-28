@@ -53,6 +53,8 @@ class SlowClapCommand extends minecraftCommand {
     getSlowClap().then(a => {
         this.send(`/gc ${username} is slowclapping!`)
         this.minecraft.broadcastFuckEmbed({ username: username, message: `is slow clapping`,url:a })
+    }).catch(error => {
+        this.send(`/gc [ERROR] ${error.message ?? error}`);
     })
 
 

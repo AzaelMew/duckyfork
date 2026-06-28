@@ -1,7 +1,7 @@
 const nbt = require("prismarine-nbt");
 const moment = require("moment");
 const util = require("util");
-const makeid = require("./util/makeid.js");
+const { makeid } = require("./util/makeid.js");
 
 const parseNbt = util.promisify(nbt.parse);
 
