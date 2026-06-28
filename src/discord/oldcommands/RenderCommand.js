@@ -6,6 +6,7 @@ const nbt = require('prismarine-nbt');
 const Canvas = require('canvas');
 const imgur = require('imgur-anonymous-uploader');
 const util = require('util');
+const { encode } = require("../../minecraft/handlers/stufCodec.js");
 const uploader = new imgur(process.env.IMGUR_CLIENT_ID || config.minecraft.API.imgurClientId);
 Canvas.registerFont('./src/fonts/MinecraftRegular-Bmg3.ttf', { family: 'Minecraft' });
 Canvas.registerFont('./src/fonts/minecraft-bold.otf', { family: 'MinecraftBold' });
@@ -30,74 +31,6 @@ const RGBA_COLOR = {
     f: 'rgba(255,255,255,1)',
 };
 
-function charInc(str, int) {
-    const charSet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let incrementedStr = '';
-    for (let i = 0; i < str.length; i++) {
-        const char = str[i];
-        const index = charSet.indexOf(char);
-
-        if (index == -1) {
-            incrementedStr += char;
-        } else {
-            let offset = index + int
-            while (offset >= charSet.length) {
-                offset -= charSet.length
-            }
-            while (offset < 0) {
-                offset += charSet.length
-            }
-            const nextChar = charSet[offset];
-            incrementedStr += nextChar;
-        }
-    }
-    return incrementedStr;
-}
-function Encode(url) {
-    let encoded = "l$"
-    if (url.startsWith('http://')) {
-        encoded += 'h';
-        url = url.slice(7); // Remove the 'http://' part
-    } else if (url.startsWith('https://')) {
-        encoded += 'H';
-        url = url.slice(8); // Remove the 'https://' part
-    }
-
-    if (url.endsWith('.png')) {
-        encoded += '1';
-        url = url.slice(0, -4); // Remove the '.png' part
-    } else if (url.endsWith('.jpg')) {
-        encoded += '2';
-        url = url.slice(0, -4); // Remove the '.jpg' part
-    } else if (url.endsWith('.jpeg')) {
-        encoded += '3';
-        url = url.slice(0, -5); // Remove the '.jpeg' part
-    } else if (url.endsWith('.gif')) {
-        encoded += '4';
-        url = url.slice(0, -4); // Remove the '.gif' part
-    } else {
-        encoded += '0';
-    }
-
-    const dotIndices = [];
-    for (let i = 0; (i < url.length) && (i <= 8); i++) {
-        if (url[i] === '.') {
-            dotIndices.push(i);
-            if (dotIndices.length === 9) break; // Stop after 9 dots
-        }
-    }
-
-    let first9 = url.substring(0, 9)
-    const then = url.substring(9).replace(/\./g, '^');
-    first9 = first9.replace(/\./g, '');
-    const shifted = charInc(first9 + then, 1)
-
-    encoded += dotIndices.map(index => index.toString()).join('') + '|';
-    encoded += shifted
-
-
-    return encoded;
-}
 async function getCanvasWidthAndHeight(lore) {
     const canvas = Canvas.createCanvas(1, 1);
     const ctx = canvas.getContext('2d');
@@ -235,7 +168,7 @@ class RenderCommand extends DiscordCommand {
             const username = returnurl[1]
             returnurl = returnurl[0]
             if(returnurl.toString().includes("imgur")){
-                const game = Encode(returnurl)
+                const game = encode(returnurl)
                 this.sendMinecraftMessage(`/gc ${username}: ${game}`)
                 message.channel.send({
                     embeds: [{
