@@ -45,6 +45,9 @@ async function fetchReactionImage({ command, url, headers, cooldownFile = DEFAUL
   const response = await axios.get(url, { headers });
   const data = response.data;
 
+  // Log the full raw response so we never have to guess the shape
+  console.log(`[reaction:${command}] raw response:`, JSON.stringify(data));
+
   // waifu.it v4 returns the URL as a plain string; otakugifs returns { url: "..." }
   const imageUrl = typeof data === "string" ? data : data?.url;
   const keys = data && typeof data === "object" ? Object.keys(data).join(",") : typeof data;
