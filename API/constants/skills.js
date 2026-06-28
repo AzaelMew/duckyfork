@@ -7,6 +7,8 @@ module.exports = function calcSkill(skill, experience, type) {
   if (skill === "social") table = "social";
   if (skill === "dungeoneering") table = "catacombs";
   if (skill === "hotm") table = "hotm";
+  if (skill === "gardenXp") table = "gardenXp";
+  if (xp_tables[skill]) table = skill;
 
   if (experience <= 0) {
     return {
