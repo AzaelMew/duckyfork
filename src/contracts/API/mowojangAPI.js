@@ -3,6 +3,18 @@ const axios = require("axios");
 const uuidCache = new Map();
 const usernameCache = new Map();
 
+function getLookupError(error, fallbackMessage) {
+  if (error?.response?.data === "Not found") {
+    return new Error(fallbackMessage);
+  }
+
+  if (error instanceof Error) {
+    return error;
+  }
+
+  return new Error(String(error ?? fallbackMessage));
+}
+
 async function getUUID(username) {
   try {
     if (uuidCache.has(username)) {
@@ -16,7 +28,7 @@ async function getUUID(username) {
     const { data } = await axios.get(`https://mowojang.matdoes.dev/${username}`);
 
     if (data.errorMessage || data.id === undefined) {
-      throw data.errorMessage ?? "Invalid username.";
+      throw new Error(data.errorMessage ?? "Invalid username.");
     }
 
     uuidCache.set(username, {
@@ -26,10 +38,7 @@ async function getUUID(username) {
 
     return data.id;
   } catch (error) {
-    // eslint-disable-next-line no-throw-literal
-    if (error.response.data === "Not found") throw "Invalid username.";
-    console.log(error);
-    throw error;
+    throw getLookupError(error, "Invalid username.");
   }
 }
 
@@ -45,7 +54,7 @@ async function getUsername(uuid) {
 
     const { data } = await axios.get(`https://mowojang.matdoes.dev/${uuid}`);
     if (data.errorMessage || data.name === undefined) {
-      throw data.errorMessage ?? "Invalid UUID.";
+      throw new Error(data.errorMessage ?? "Invalid UUID.");
     }
 
     const cache = {
@@ -57,10 +66,7 @@ async function getUsername(uuid) {
 
     return data.name;
   } catch (error) {
-    console.log(error);
-    // eslint-disable-next-line no-throw-literal
-    if (error.response?.data === "Not found") throw "Invalid UUID.";
-    throw error;
+    throw getLookupError(error, "Invalid UUID.");
   }
 }
 
@@ -73,10 +79,7 @@ async function resolveUsernameOrUUID(username) {
       uuid: data.id,
     };
   } catch (error) {
-    // eslint-disable-next-line no-throw-literal
-    if (error.response.data === "Not found") throw "Invalid Username Or UUID.";
-    console.log(error);
-    throw error;
+    throw getLookupError(error, "Invalid Username Or UUID.");
   }
 }
 
