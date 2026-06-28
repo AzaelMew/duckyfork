@@ -44,12 +44,15 @@ async function fetchReactionImage({ command, url, headers, cooldownFile = DEFAUL
 
   const response = await axios.get(url, { headers });
   const data = response.data;
+
+  // waifu.it v4 returns the URL as a plain string; otakugifs returns { url: "..." }
+  const imageUrl = typeof data === "string" ? data : data?.url;
   const keys = data && typeof data === "object" ? Object.keys(data).join(",") : typeof data;
 
   logReaction(command, "api response received", {
     status: response.status,
     keys,
-    hasUrl: Boolean(data?.url),
+    hasUrl: Boolean(imageUrl),
   });
 
   const lastRunTime = await readLastCalledTime(cooldownFile);
@@ -65,13 +68,13 @@ async function fetchReactionImage({ command, url, headers, cooldownFile = DEFAUL
 
   await fs.writeFile(cooldownFile, requestStartedAt.toString());
 
-  if (!data?.url) {
+  if (!imageUrl) {
     logReaction(command, "missing image url", { keys });
     throw new Error("Invalid data format or no image URL found");
   }
 
-  logReaction(command, "image url selected", { imageHost: describeUrl(data.url) });
-  return data.url;
+  logReaction(command, "image url selected", { imageHost: describeUrl(imageUrl) });
+  return imageUrl;
 }
 
 module.exports = {
