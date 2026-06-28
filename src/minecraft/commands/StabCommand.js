@@ -1,12 +1,13 @@
 const minecraftCommand = require("../../contracts/minecraftCommand.js");
 const axios = require("axios");
 const fs = require('fs');
+const config = require("../../../config.json");
 const filename = 'lastCalledTime.txt'
 async function getStab() {
     return new Promise((resolve, reject) => {
         try {
             axios.get('https://waifu.it/api/v4/stab', {headers: {
-                Authorization: process.env.WAIFU_IT_TOKEN,
+                Authorization: process.env.WAIFU_IT_TOKEN || config.minecraft.API.waifu?.token,
             }})
                 .then(response => {
                     const data = response.data;

@@ -26,6 +26,9 @@
       "profileApi": {
         "baseUrl": "",
         "key": ""
+      },
+      "waifu": {
+        "token": "WAIFU_IT_TOKEN"
       }
     },
     "guildRequirements": {
