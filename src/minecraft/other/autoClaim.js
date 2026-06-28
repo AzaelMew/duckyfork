@@ -3,6 +3,7 @@ const config = require("../../../config.json");
 const axios = require("axios");
 const eventBOT = new minecraftCommand(bot);
 const schedule = require('node-schedule');
+const { rankFromSkyBlockExperience } = require("../../contracts/rankRequirements.js");
 let ini = []
 
 // Autoclaim
@@ -84,9 +85,6 @@ async function getRolesFromUUID(uuid) {
     }
 }
 async function getRank(uuid, rank, xp) {
-    const challenger = 12000
-    const expert = 20000
-    const master = 30000
     const { data } = await axios.get(`https://api.hypixel.net/v2/skyblock/profiles?key=${config.minecraft.API.hypixelAPIkey}&uuid=${uuid}`)
     const name = await getUsernameFromUUID(uuid)
     let newlvl = 0
@@ -98,28 +96,10 @@ async function getRank(uuid, rank, xp) {
 
     if (rank == "Baka") return;
     if (rank == "Guild Master") return;
-    if (newlvl >= master) {
-        if (rank == "Master") return
-        ini.push(`${name} Master`)
-        return
-    }
-    if (newlvl >= expert) {
-        if (rank == "Expert") return
-        ini.push(`${name} Expert`)
-        return
-    }
-    else if (newlvl >= challenger) {
-        if (rank == "Challenger") return
-        ini.push(`${name} Challenger`)
 
-        return
-    }
-    else {
-        if (rank == "Beginner") return
-        ini.push(`${name} Beginner`)
-
-        return
-    }
+    const requiredRank = rankFromSkyBlockExperience(newlvl);
+    if (rank == requiredRank) return;
+    ini.push(`${name} ${requiredRank}`);
 }
 async function getRolesFromUsername(username) {
     return await getRolesFromUUID(await getUUIDFromUsername(username))
