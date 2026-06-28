@@ -31,8 +31,7 @@ class HotmCommand extends minecraftCommand {
       const hotm = getHotm(data.playerRes, data.profile);
 
       if (hotm == null) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has never gone to Dwarven Mines on ${data.profileData.cute_name}.`;
+        throw new Error(`${username} has never gone to Dwarven Mines on ${data.profileData.cute_name}.`);
       }
 
       const level = (hotm.level.levelWithProgress || 0).toFixed(2);

@@ -32,12 +32,10 @@ class PersonalBestCommand extends minecraftCommand {
       const floors = ["e", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "m1", "m2", "m3", "m4", "m5", "m6", "m7"];
       const ranks = ["", "s", "s+"];
       if (floors.includes(floor) === false) {
-        // eslint-disable-next-line no-throw-literal
-        throw "Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]";
+        throw new Error("Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]");
       }
       if (ranks.includes(rank) === false) {
-        // eslint-disable-next-line no-throw-literal
-        throw "Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]";
+        throw new Error("Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]");
       }
 
       const data = await getLatestProfile(username);
@@ -47,8 +45,7 @@ class PersonalBestCommand extends minecraftCommand {
       const dungeons = getDungeons(data.profile);
 
       if (dungeons == null) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has never played dungeons on ${data.profileData.cute_name}.`;
+        throw new Error(`${username} has never played dungeons on ${data.profileData.cute_name}.`);
       }
 
       let requested_floor = null;
@@ -66,11 +63,9 @@ class PersonalBestCommand extends minecraftCommand {
           requested_floor = dungeons.catacombs?.floors?.entrance || null;
           break;
         default:
-          // eslint-disable-next-line no-throw-literal
-          throw "Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]";
+          throw new Error("Invalid Usage: !pb [user] [floor (m7/f4/etc)] [rank (S+, S, any)]");
       }
-      // eslint-disable-next-line no-throw-literal
-      if (requested_floor === null) throw `${username} has never gotten a ${rank} on ${floor} before.`;
+      if (requested_floor === null) throw new Error(`${username} has never gotten a ${rank} on ${floor} before.`);
 
       switch (rank) {
         case "s+":
@@ -85,8 +80,7 @@ class PersonalBestCommand extends minecraftCommand {
       }
 
       if (time === 0) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has no PB on ${floor} ${rank}`;
+        throw new Error(`${username} has no PB on ${floor} ${rank}`);
       } else {
         this.send(`/gc ${username}'s PB on ${floor} with ${rank} rank is ${millisToMinutesAndSeconds(time)}`);
       }

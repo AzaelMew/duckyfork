@@ -17,8 +17,7 @@ class warpoutCommand extends minecraftCommand {
       
       const user = this.getArgs(message)[0];
       if (user === undefined) {
-        // eslint-disable-next-line no-throw-literal
-        throw "Please provide a username!";
+        throw new Error("Please provide a username!");
       }
       this.warpSend("/lobby megawalls");
       await delay(250);

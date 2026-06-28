@@ -30,8 +30,7 @@ class ChocolateCommand extends minecraftCommand {
       const chocolateFactory = getChocolateFactory(data.profile);
 
       if (chocolateFactory == null) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has never interacted with the Chocolate Factory on ${data.profileData.cute_name}.`;
+        throw new Error(`${username} has never interacted with the Chocolate Factory on ${data.profileData.cute_name}.`);
       }
 
       this.send(`/gc ${username}'s Chocolate Factory: ${chocolateFactory.level} | Chocolate: ${addNotation("oneLetters",chocolateFactory.chocolate.current)} | Total Chocolate: ${addNotation("oneLetters", chocolateFactory.chocolate.total)} | Employees: Bro: ${chocolateFactory.employees.bro} | Cousin: ${chocolateFactory.employees.cousin} | Sis: ${chocolateFactory.employees.sis} | Father: ${chocolateFactory.employees.father} | Grandma: ${chocolateFactory.employees.grandma}`);

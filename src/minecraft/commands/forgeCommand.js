@@ -30,13 +30,11 @@ class ForgeCommand extends minecraftCommand {
       const hotm = getHotm(data.playerRes, data.profile);
 
       if (hotm == null) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has never gone to Dwarven Mines on ${data.profileData.cute_name}.`;
+        throw new Error(`${username} has never gone to Dwarven Mines on ${data.profileData.cute_name}.`);
       }
 
       if (hotm.forge.length === 0 || hotm.forge == null) {
-        // eslint-disable-next-line no-throw-literal
-        throw `${username} has no items in their forge.`;
+        throw new Error(`${username} has no items in their forge.`);
       }
 
       const forgeItems = hotm.forge.map((item) => {

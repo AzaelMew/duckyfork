@@ -63,8 +63,7 @@ class AuctionHouseCommand extends minecraftCommand {
 
             const bidder = bidderResponse.data?.player || {};
             if (bidder === undefined) {
-              // eslint-disable-next-line no-throw-literal
-              throw `Failed to get bidder for auction ${auction.uuid}`;
+              throw new Error(`Failed to get bidder for auction ${auction.uuid}`);
             }
 
             const { amount } = auction.bids[auction.bids.length - 1];
