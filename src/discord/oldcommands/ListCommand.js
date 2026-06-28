@@ -1,4 +1,4 @@
-const HypixelDiscordChatBridgeError = require("../../contracts/HypixelDiscordChatBridgeError.js");
+const HypixelDiscordChatBridgeError = require("../../contracts/errorHandler.js");
 const DiscordCommand = require('../../contracts/DiscordCommand.js')
 const { Embed } = require("../../contracts/embedHandler.js");
 
