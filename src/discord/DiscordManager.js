@@ -136,10 +136,7 @@ class DiscordManager extends CommunicationBridge {
           embeds: [buildMinecraftChatEmbed({ message, color, guildRank, username })],
         });
 
-        const links = extractLinks(message);
-        if (links) {
-          channel.send(links);
-        }
+        this.sendExtractedLinks(channel, message);
 
         break;
       }
@@ -171,10 +168,7 @@ class DiscordManager extends CommunicationBridge {
           ],
         });
 
-        const links = extractLinks(message);
-        if (links) {
-          channel.send(links);
-        }
+        this.sendExtractedLinks(channel, message);
         break;
       }
 
@@ -186,6 +180,13 @@ class DiscordManager extends CommunicationBridge {
   async sendGuildEmbeds(embeds) {
     const channel = await this.stateHandler.getChannel("Guild");
     channel.send({ embeds });
+  }
+
+  sendExtractedLinks(channel, message) {
+    const links = extractLinks(message);
+    if (links) {
+      channel.send(links);
+    }
   }
 
   async onBroadcastCleanEmbed({ message, color, channel }) {
