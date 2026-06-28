@@ -37,7 +37,6 @@ async function getStatsFromUUID(name, profile) {
     }
     if (name == "f03695547707486ab2308518f04102f7") return
     const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
-    console.log(data)
     for (let i = 0; i < Object.keys(data.data).length; i++) {
       if (data.data[i].name.toLowerCase() == profile.toLowerCase()) {
         const nw = numberWithCommas(data.data[i].networth.networth)

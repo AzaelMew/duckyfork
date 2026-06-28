@@ -36,14 +36,12 @@ async function getStatsFromUUID(name, profile) {
         }
         const { data } = await axios.get(buildProfileApiUrl(`v2/profiles/${name}`))
 
-        console.log(data)
         let newlvl = 0
         for (let b = 0; b < Object.keys(data.data).length; b++) {
             if (newlvl < data.data[b].sblevel) {
                 newlvl = data.data[b].sblevel
             }
         }
-        console.log(newlvl)
         let legend, champion, knight
         if (newlvl >= legend) {
             rank = "leg"

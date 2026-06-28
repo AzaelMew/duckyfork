@@ -44,7 +44,6 @@ class RenderCommand extends minecraftCommand {
           return;
         }
       }
-      console.log("1")
       const profile = await getLatestProfile(username);
 
       username = formatUsername(username, profile.profileData?.game_mode);
@@ -53,7 +52,6 @@ class RenderCommand extends minecraftCommand {
         // eslint-disable-next-line no-throw-literal
         throw `${username} has Inventory API off.`;
       }
-      console.log("3")
 
       const { i: inventoryData } = await decodeData(
         Buffer.from(profile.profile.inventory?.inv_contents?.data, "base64"),

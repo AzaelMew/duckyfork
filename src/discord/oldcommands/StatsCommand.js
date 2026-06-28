@@ -32,7 +32,6 @@ async function getStatsFromUUID(name, profile) {
       profile = "a"
     }
     const { data } = await axios.get(buildProfileApiUrl(`v1/profiles/${name}`))
-    console.log(data.data)
     for (let i = 0; i < Object.keys(data.data).length; i++) {
       if (data.data[i].name.toLowerCase() == profile.toLowerCase()) {
         const nw = numberWithCommas(data.data[i].networth.networth)

@@ -18,11 +18,8 @@ class OverrideCommand extends DiscordCommand {
     }
     
     // Remove the command and the keyword 'aria'
-    console.log(args)
     args.shift(); // Remove the command part
-    console.log(args)
     args.shift(); // Remove the 'aria' part
-    console.log(args)
     if (args.length == 0) {
       return message.reply(`No command specified`);
     }

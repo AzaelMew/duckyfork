@@ -16,7 +16,6 @@ class warpoutCommand extends minecraftCommand {
       this.isOnCooldown = true;
       
       const user = this.getArgs(message)[0];
-      console.log(user)
       if (user === undefined) {
         // eslint-disable-next-line no-throw-literal
         throw "Please provide a username!";
